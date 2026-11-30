@@ -222,7 +222,7 @@ export default {
     },
   },
   pdfHighlights: {
-    Tyche: "3 個遊戲服務器專案（Lua/Skynet、Golang）。修復重複領獎 race condition、MongoDB 每日 270 萬筆資料效能優化。Redis 架構重構。Redis 竄改事件調查：敏感狀態改存 process 記憶體、Docker 隔離；處理 Skynet debug console 遭注入 Lua 程式碼事件。Docker/Harbor/Helm CI/CD Pipeline。負責多平台從裸機容器化遷移（Harbor／ECR 發版、cutover runbook、資料比對腳本）；導入團隊共用知識庫與 AI 協作規則。",
+    Tyche: "3 個遊戲服務器專案（Lua/Skynet、Golang）。修復重複領獎 race condition、MongoDB 每日 270 萬筆資料效能優化。Redis key 重構（以 Hash 取代 SCAN）。Redis 竄改事件調查：敏感狀態改存 process 記憶體、Docker 隔離；處理 Skynet debug console 遭注入 Lua 程式碼事件。Docker/Harbor/Helm CI/CD Pipeline。負責多平台從裸機容器化遷移（Harbor／ECR 發版、cutover runbook、資料比對腳本）；導入團隊共用知識庫與 AI 協作規則。",
     Terpro: "建立可複用遊戲機制框架，新遊戲開發週期縮短超過 50%。Kubernetes/Helm 部署。",
     WistronITS: "指導 2 名工程師上手。開發 OpenId、Product、Payment、Stock 服務與 Kafka Forwarder。Jenkins/Nexus CI 工具鏈。",
   },
@@ -230,7 +230,7 @@ export default {
   competencies: [
     {
       title: "架構評估與系統現代化",
-      description: "規劃多平台遊戲後端的微服務／gRPC 整合方案，做到可 demo 的 POC，包含 HMAC 簽章＋狀態機＋audit trail 的防竄改資料層。評估後停止專案：全面重寫對線上平台風險過高。",
+      description: "規劃多平台遊戲後端的微服務／gRPC 整合方案，做到可 demo 的 POC（未導入正式環境），包含 HMAC 簽章＋狀態機＋audit trail 的防竄改資料層。評估後停止專案：全面重寫對線上平台風險過高。",
       tech: "Golang, gRPC, Protobuf, Redis",
     },
     {
@@ -286,7 +286,7 @@ export default {
     {
       id: "Tyche",
       company: "大極科技 (TycheTech)",
-      position: "資深後端服務工程師",
+      position: "資深後端工程師",
       start: "2021/01",
       end: "現在",
       description: {
@@ -314,7 +314,7 @@ export default {
         ],
         "資安強化": [
           "調查 Redis 資料竄改事件，追蹤完整攻擊鏈（遊戲狀態偽造 + 交易紀錄竄改）；確認 secret 外露時應用層驗證會被繞過後，將受影響遊戲的敏感狀態改存 process 記憶體，並以 Docker 隔離環境",
-          "設計 HMAC 簽章＋狀態機＋audit trail 的防竄改架構，做到可 demo 的 POC",
+          "設計 HMAC 簽章＋狀態機＋audit trail 的防竄改架構，做到可 demo 的 POC（未導入正式環境）",
           "處理 Skynet debug console 遭注入 Lua 程式碼的事件：先建立監控、保留證據，再重啟受影響服務清除記憶體中的注入程式碼",
         ],
         "平台現代化 POC": [
@@ -492,7 +492,7 @@ export default {
     {
       id: "edu-1",
       degree: "電機工程系, 學士",
-      school: "國立高雄科技大學",
+      school: "國立高雄科技大學（原國立高雄應用科技大學）",
       start: "2006/09",
       end: "2010/06",
     },

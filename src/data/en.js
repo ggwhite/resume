@@ -223,7 +223,7 @@ export default {
     },
   },
   pdfHighlights: {
-    Tyche: "3 game server projects (Lua/Skynet, Golang). Fixed reward-claim race condition, MongoDB optimization on 2.7M records/day. Redis architecture redesign. Redis tampering investigation: moved sensitive state into process memory, Docker isolation; handled a Lua code injection via the Skynet debug console. CI/CD pipeline with Docker/Harbor/Helm. Handled containerization of multiple platforms, migrating from bare metal (Harbor/ECR releases, cutover runbooks, data verification scripts); introduced a shared team knowledge base and AI collaboration rules.",
+    Tyche: "3 game server projects (Lua/Skynet, Golang). Fixed reward-claim race condition, MongoDB optimization on 2.7M records/day. Redis key restructuring (Hash instead of SCAN). Redis tampering investigation: moved sensitive state into process memory, Docker isolation; handled a Lua code injection via the Skynet debug console. CI/CD pipeline with Docker/Harbor/Helm. Handled containerization of multiple platforms, migrating from bare metal (Harbor/ECR releases, cutover runbooks, data verification scripts); introduced a shared team knowledge base and AI collaboration rules.",
     Terpro: "Built a reusable game mechanics framework, cutting new-game development time by over 50%. Kubernetes/Helm deployment.",
     WistronITS: "Mentored 2 engineers. Built the OpenId, Product, Payment and Stock services and a Kafka forwarder. Jenkins/Nexus CI toolchain.",
   },
@@ -231,7 +231,7 @@ export default {
   competencies: [
     {
       title: "Architecture Evaluation & Modernization",
-      description: "Planned a microservice / gRPC unification of a multi-platform game backend and built it to a working POC, including a tamper-resistant data layer (HMAC signing, state machine, audit trail). Evaluated it and stopped the project: a full rewrite was too risky for live platforms.",
+      description: "Planned a microservice / gRPC unification of a multi-platform game backend and built it to a working POC (not in production), including a tamper-resistant data layer (HMAC signing, state machine, audit trail). Evaluated it and stopped the project: a full rewrite was too risky for live platforms.",
       tech: "Golang, gRPC, Protobuf, Redis",
     },
     {
@@ -316,7 +316,7 @@ export default {
         ],
         "Security Hardening": [
           "Investigated Redis data tampering, traced full attack chain (game state forgery + transaction record tampering); after confirming app-layer validation was bypassed once the secret was exposed, moved sensitive state for the affected games into process memory and isolated the environment with Docker",
-          "Designed a tamper-resistant architecture (HMAC signing, state machine, audit trail) and built it to a working POC",
+          "Designed a tamper-resistant architecture (HMAC signing, state machine, audit trail) and built it to a working POC (not in production)",
           "Handled a Lua code injection via the Skynet debug console: set up monitoring and preserved evidence first, then restarted affected services to clear the injected code from memory",
         ],
         "Platform Modernization POC": [
@@ -494,7 +494,7 @@ export default {
     {
       id: "edu-1",
       degree: "Bachelor of Electrical Engineering",
-      school: "National Kaohsiung University of Science and Technology(NKUST), Taiwan",
+      school: "National Kaohsiung University of Science and Technology (NKUST, formerly KUAS)",
       start: "Sep. 2006",
       end: "Jun 2010",
     },
