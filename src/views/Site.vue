@@ -1,21 +1,33 @@
 <template>
   <div class="site" :class="{ 'no-gl': !gl, 'is-zh': zh }" @pointermove="onGlow">
-    <canvas ref="fieldEl" class="field" aria-hidden="true"></canvas>
-    <div ref="labelEl" class="gl-labels" aria-hidden="true"></div>
+    <template v-if="!tour">
+      <canvas ref="fieldEl" class="field" aria-hidden="true"></canvas>
+      <div ref="labelEl" class="gl-labels" aria-hidden="true"></div>
+    </template>
     <div class="progress" aria-hidden="true"><i ref="barEl"></i></div>
 
     <header class="nav" :class="{ scrolled }">
       <a class="nav-mark" href="#top" @click.prevent="go('top')">{{ profile.name }}</a>
-      <nav class="nav-links" :aria-label="zh ? '區塊導覽' : 'Sections'">
+      <nav v-if="!tour" class="nav-links" :aria-label="zh ? '區塊導覽' : 'Sections'">
         <a v-for="id in sectionIds" :key="id" :href="'#' + id" :class="{ on: active === id }" @click.prevent="go(id)">{{ s.nav[id] }}</a>
       </nav>
       <div class="nav-side">
-        <router-link class="nav-lang" :to="s.langSwitch.to">{{ s.langSwitch.label }}</router-link>
+        <div class="mode-switch" role="group" :aria-label="s.modes.label">
+          <router-link :to="s.modes.resumeTo">{{ s.modes.resume }}</router-link>
+          <router-link :to="s.modes.tourTo">{{ s.modes.tour }}</router-link>
+        </div>
+        <router-link class="nav-lang" :to="tour ? s.langSwitch.tourTo : s.langSwitch.to">{{ s.langSwitch.label }}</router-link>
         <a class="btn btn-solid" :href="data.pdf" target="_blank" rel="noopener">PDF</a>
       </div>
     </header>
 
-    <main id="top">
+    <!-- Tour mode: the camera flight over the toy harbor town; the résumé below is not rendered -->
+    <template v-if="tour">
+      <img v-if="!flightReady" class="flight-boot" :src="FLIGHT_BASE + 'overview.webp'" alt="" fetchpriority="high" aria-hidden="true" />
+      <Flight :flight="s.flight" :profile="profile" :pdf="data.pdf" :download="data.labels.download" :resume-to="s.modes.resumeTo" @ready="flightReady = true" />
+    </template>
+
+    <main v-else id="top">
       <!-- Hero: who, what, proof, actions -->
       <section class="hero" data-stage-root data-scene="words">
         <div class="wrap hero-grid">
@@ -32,6 +44,7 @@
               <a class="btn btn-solid" :href="data.pdf" target="_blank" rel="noopener">{{ data.labels.download }} <span aria-hidden="true">↓</span></a>
               <a class="btn" :href="profile.github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
               <a class="btn" href="#contact" @click.prevent="go('contact')">{{ s.hero.contact }}</a>
+              <router-link class="btn" :to="s.modes.tourTo">{{ s.modes.heroTour }} <span aria-hidden="true">→</span></router-link>
             </div>
           </div>
           <div class="hero-side">
@@ -56,7 +69,7 @@
           </header>
           <div v-for="(st, si) in s.bring.strengths" :key="si" class="strength">
             <p class="strength-line rv"><span class="strength-n">{{ si + 1 }}</span>{{ st.line }}</p>
-            <article v-for="story in st.stories" :key="story.scene" class="story" :class="{ 'story-flip': si === 2 }" data-stage-root :data-scene="story.scene">
+            <article v-for="story in st.stories" :id="'story-' + story.scene" :key="story.scene" class="story" :class="{ 'story-flip': si === 2 }" data-stage-root :data-scene="story.scene">
               <div class="step">
                 <h3>{{ story.head }}</h3>
                 <p class="tldr">{{ story.tldr }}</p>
@@ -252,19 +265,29 @@
         </footer>
       </section>
     </main>
+    <!-- "Ask my resume": only when the build sets VITE_CHAT_URL, and never in the tour -->
+    <AskResume v-if="AskResume && !tour" :t="s.ask" :endpoint="CHAT_URL" />
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import en from '@/data/en'
 import zhTw from '@/data/zh-tw'
 import { repos } from '@/data/shared'
 import RepoDemo from '@/components/RepoDemo.vue'
+import { FLIGHT_BASE } from '@/flight/base'
+// the tour's chunk (component + scrub engine) is only fetched on the tour routes
+const Flight = defineAsyncComponent(() => import('@/components/Flight.vue'))
+// the chat's chunk exists only when VITE_CHAT_URL is set at build time (the Worker URL, not a secret)
+const CHAT_URL = import.meta.env.VITE_CHAT_URL || ''
+const AskResume = CHAT_URL ? defineAsyncComponent(() => import('@/components/AskResume.vue')) : null
 import '@/styles/site.css'
 
-const props = defineProps({ locale: { type: String, default: 'en' } })
+const props = defineProps({ locale: { type: String, default: 'en' }, mode: { type: String, default: 'resume' } })
 const zh = computed(() => props.locale === 'zh-tw')
+const tour = computed(() => props.mode === 'tour')
+const flightReady = ref(false)
 const data = computed(() => (zh.value ? zhTw : en))
 const s = computed(() => data.value.site)
 const profile = computed(() => data.value.profile)
@@ -299,6 +322,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let field = null, disposePortrait = null, io = null, spy = null, stepIo = null, alive = true
 
 function go(id) {
+  if (tour.value) { window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); return }
   document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
 }
 function onScroll() {
@@ -348,6 +372,7 @@ function hasWebGL() {
 onMounted(async () => {
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
+  if (tour.value) return // the tour is only the flight: no sections to observe, no three.js
 
   io = new IntersectionObserver((entries) => {
     for (const e of entries) {

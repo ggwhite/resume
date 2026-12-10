@@ -504,3 +504,114 @@ html:not(.is-pdf) body { margin: 0; }
   .gl-cap.on { opacity: 1; }
   .band-row, .band-row.alt { transform: none; }
 }
+
+/* ── Top flight (components/Flight.vue + flight/scrub-engine.js) ──
+   The engine's layers are position: fixed; clip-path keeps them inside the flight's own scroll
+   track, so the page below scrolls up over nothing and the three.js stage stays as it was. */
+.flight { position: relative; z-index: 7; clip-path: inset(0); background: #021a48; }
+.flight .sw-root {
+  --sw-bg: #021a48; --sw-ink: var(--ink); --sw-ink-soft: #c9cee3; --sw-accent: var(--a3);
+  --sw-font-display: var(--display); --sw-font-body: var(--body);
+}
+.flight .sw-topbar, .flight .sw-scrollbar { display: none; }
+/* the engine's inline translateY replaces the sheet's -50% centring, so anchor the copy to the bottom and let it grow upward */
+.flight .sw-copy { top: auto; bottom: clamp(40px, 8vh, 88px); }
+@media (min-width: 861px) { .flight .sw-copy { width: min(44vw, 540px); } }
+.flight .sw-copy__eyebrow { margin-top: 18px; letter-spacing: 0.12em; }
+.flight .sw-copy__title { margin-top: 12px; font-weight: 750; font-size: clamp(1.7rem, 2.7vw, 2.5rem); line-height: 1.08; text-shadow: 0 2px 18px rgba(2, 10, 34, 0.8); }
+.flight .sw-copy__body { margin-top: 18px; color: #eef0f7; text-shadow: 0 1px 10px rgba(2, 10, 34, 0.9); }
+.flight .sw-beat { color: #eef0f7; text-shadow: 0 1px 10px rgba(2, 10, 34, 0.9); }
+.flight .sw-beats__dots i { background: rgba(201, 206, 227, 0.35); }
+.flight .sw-beats__dots i.is-on { background: var(--sw-accent); }
+.flight .sw-more { color: #eef0f7; text-shadow: 0 1px 10px rgba(2, 10, 34, 0.9); border-radius: 2px; }
+.flight .sw-more:hover { color: var(--ink); }
+.flight .sw-copy__num { color: #c9cee3; }
+.flight .sw-copy__tags { margin-top: 22px; }
+.flight .sw-copy__tags li { color: var(--ink); background: rgba(2, 16, 52, 0.78); border-color: rgba(255, 184, 77, 0.5); }
+.flight .sw-copy__cta { margin-top: 26px; }
+.flight .sw-btn { padding: 12px 20px; font-size: 0.92rem; }
+.flight .sw-btn--primary { color: #0a0a10; background: var(--ink); }
+.flight .sw-btn--ghost { color: var(--ink); border: 1.5px solid rgba(244, 241, 234, 0.5); background: rgba(2, 16, 52, 0.6); }
+.flight .sw-btn:focus-visible, .flight .sw-more:focus-visible, .flight .sw-route__dot:focus-visible, .flight-skip:focus-visible { outline: 2px solid var(--a3); outline-offset: 3px; }
+.flight .sw-route__label { color: #0a0a10; }
+.flight-skip {
+  position: fixed; z-index: 45; top: 78px; left: clamp(18px, 5vw, 64px);
+  padding: 8px 14px; border: 1px solid rgba(244, 241, 234, 0.4); border-radius: 999px;
+  background: rgba(2, 16, 52, 0.78); font: 600 13px/1 var(--body); color: var(--ink) !important;
+}
+.flight-skip:hover { border-color: var(--a3); }
+.flight-boot { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; pointer-events: none; } /* hero poster until the tour chunk mounts */
+/* Resume | Tour: two real links, the current one filled */
+.mode-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(16, 15, 24, 0.7); }
+.mode-switch a { padding: 6px 12px; border-radius: 999px; font: 600 13px/1 var(--body); color: var(--dim); transition: color 0.25s, background 0.25s; }
+.mode-switch a:hover { color: var(--ink); }
+.mode-switch a[aria-current='page'] { background: var(--ink); color: #0a0a10; }
+@media (max-width: 480px) {
+  .nav-side { gap: 8px; }
+  .nav { gap: 10px; }
+  .nav-mark, .nav-lang { white-space: nowrap; }
+  .nav-mark { font-size: 15px; }
+  .mode-switch a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; font-size: 12px; } /* finger-sized */
+}
+#top:focus { outline: none; }
+@media (max-width: 959px) {
+  .flight-skip { top: 64px; }
+}
+@media (max-width: 860px) {
+  .flight .sw-copy { right: 44px; bottom: clamp(28px, 5vh, 56px); } /* clear of the route dots */
+  .flight .sw-hint { display: none; } /* the route dots already say "scroll"; the copy needs the room */
+  .flight .sw-copy__tags li { padding: 5px 11px; font-size: 0.78rem; }
+}
+
+/* ── Ask my resume (components/AskResume.vue; only built when VITE_CHAT_URL is set) ── */
+.ask-launch { position: fixed; right: 20px; bottom: 20px; z-index: 30; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+/* `.site button` resets the background, so the solid buttons restate it */
+.site .ask-launch, .site .ask-send { background: var(--ink); border: 1px solid var(--ink); }
+.site .ask-launch { padding: 11px 20px; font: 600 14px/1 var(--body); } /* same as .btn, which the `.site button` reset overrides */
+.site .ask-launch:hover, .site .ask-send:hover:not(:disabled) { background: #fff; }
+.ask-launch span { color: var(--a2); }
+.ask-panel {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30; display: flex; flex-direction: column; gap: 10px;
+  width: min(400px, calc(100vw - 24px)); max-height: min(620px, calc(100svh - 96px)); padding: 16px;
+  border: 1px solid var(--line); border-radius: 18px; background: rgba(12, 11, 19, 0.96);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px);
+}
+.ask-panel::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; border-radius: 18px 18px 0 0; background: var(--grad); }
+.ask-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.site .ask-title { font: 650 18px/1.2 var(--display); }
+.site .ask-close { width: 32px; height: 32px; border-radius: 999px; font-size: 22px; line-height: 1; color: var(--dim); }
+.ask-close:hover { color: var(--ink); background: rgba(244, 241, 234, 0.08); }
+.site .ask-note { font: 500 12px/1.45 var(--mono); color: var(--faint); }
+.site .ask-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.site .ask-log.is-empty { flex: 0 0 auto; margin-top: -10px; } /* keeps the live region in the DOM without leaving a gap */
+.ask-msg { max-width: 92%; padding: 9px 12px; border-radius: 14px; font-size: 15px; line-height: 1.5; }
+.ask-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask-who { display: block; margin-bottom: 2px; font: 600 11px/1.3 var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.04em; }
+.ask-user { align-self: flex-end; background: rgba(111, 113, 255, 0.2); border: 1px solid rgba(111, 113, 255, 0.35); }
+.ask-assistant { align-self: flex-start; background: rgba(244, 241, 234, 0.06); border: 1px solid var(--line); }
+.ask-busy p { color: var(--dim); }
+.site .ask-error { padding: 8px 12px; border-radius: 10px; font-size: 14px; color: #ffd0d6; background: rgba(255, 82, 102, 0.14); border: 1px solid rgba(255, 82, 102, 0.4); }
+.site .ask-suggest-label { margin-bottom: 6px; font: 500 12px/1.4 var(--mono); color: var(--dim); }
+.site .ask-suggest ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.site .ask-chip {
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(16, 15, 24, 0.7);
+  font-size: 13px; line-height: 1.3; text-align: left; color: var(--ink); transition: border-color 0.2s, background 0.2s;
+}
+.ask-chip:hover:not(:disabled) { border-color: var(--a3); background: rgba(40, 38, 56, 0.8); }
+.ask-chip:disabled { opacity: 0.5; cursor: default; }
+.ask-form { display: flex; gap: 8px; }
+.ask-form input {
+  flex: 1 1 auto; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(244, 241, 234, 0.05); color: var(--ink); font: 400 16px/1.2 var(--body); /* 16px: no iOS zoom */
+}
+.ask-form input::placeholder { color: var(--faint); }
+.ask-form input:focus-visible { outline: none; border-color: var(--a3); box-shadow: 0 0 0 1px var(--a3); }
+.site .ask-send { padding: 10px 16px; }
+.site .ask-send:disabled { opacity: 0.4; cursor: default; transform: none; }
+.ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 480px) {
+  .ask-launch { right: 12px; bottom: 12px; }
+  .ask-panel { right: 12px; bottom: 12px; max-height: calc(100svh - 72px); }
+}
+@media (prefers-reduced-motion: reduce) { .ask-launch:hover { transform: none; } }
+@media print { .ask { display: none !important; } }

@@ -1,0 +1,28 @@
+# "Ask my resume" Worker. Deploy steps: README.md in this folder.
+name = "resume-chat"
+main = "src/index.js"
+compatibility_date = "2026-05-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# Pages that may call this Worker (comma-separated). Production: the GitHub Pages origin only.
+# Local dev adds the localhost origins in .dev.vars, which overrides this value in `wrangler dev` only.
+ALLOWED_ORIGINS = "https://ggwhite.github.io"
+# Questions answered per day by this Worker (approximate, see README). Needs the CHAT_KV binding below.
+DAILY_CAP = "300"
+# MOCK = "1" skips the AI call (set it in .dev.vars for local tests, never in production)
+
+# Per-IP limit: 10 questions per minute. Approximate and per Cloudflare location (see README).
+# If this binding is not available, the Worker falls back to an in-memory per-isolate limit.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "4271"
+simple = { limit = 10, period = 60 }
+
+# Daily cap counter. No id: `wrangler deploy` creates the namespace on first deploy (automatic
+# provisioning, on by default in Wrangler 4.86). Free plan: 1,000 KV writes/day.
+[[kv_namespaces]]
+binding = "CHAT_KV"
+
+# ANTHROPIC_API_KEY is a secret: `npx wrangler secret put ANTHROPIC_API_KEY`. Never put it here.

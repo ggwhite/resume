@@ -1,0 +1,20 @@
+- 11:47 start: read CLAUDE.md, PLAN, WORLD, Site.vue, data files, scrub engine
+- 11:47 made 11 preview clips + 6 posters in public/flight-preview/ (cut from production/renders/preview/preview.mp4); copied scrub engine to src/flight/
+- 11:48 added site.flight (hint, skip, 6 stops) to en.js and zh-tw.js
+- 11:49 engine adapted (ES module + destroy, no html/body rule); Flight.vue mounted above <main id=top> in Site.vue; flight CSS appended to site.css
+- 11:53 CLAUDE.md: flight rule + dir entries; playwright shots OK (0 console errors, skip -> #top, reduced = 0 videos)
+- 11:54 npm run build exit 0; npm run pdf exit 0 (1 page each, text layer OK). TODO at the end: FLIGHT_BASE in src/components/Flight.vue -> 'flight/', delete public/flight-preview/ (and docs/flight-preview/), rebuild
+- 12:07 v2 start: Tour mode (routes /tour, /zh-tw/tour), nav switch, shorter flight
+- 12:12 v2 done: tour routes, nav switch, view transitions, flight 8.0 screens; build+pdf exit 0; shots in integration-shots/v2/
+- 13:08 v3 start: beats per story stop, Resume label, pacing
+- 13:09 data: beats for gate/port/workshop/lighthouse (en+zh), Resume label
+- 13:09 engine: beats (video-time phases, crossfade, dots, reduced stacked); Flight.vue DIVE_SCROLL 1.2 -> 9.6 screens
+- 13:12 v3 done: build exit 0, 24 phase shots + reduced + phone in integration-shots/v3, 0 console errors, track 9.6 screens; CLAUDE.md beats rule
+- 15:04 chat: start — Ask-my-resume worker + AskResume.vue (worker in chat/, mock mode only)
+- 15:07 chat: worker + 20 vitest tests green (RED: module missing → GREEN 20/20); context.json ~38.5K chars
+- 15:09 chat: wrangler dev MOCK=1 curl: allowed 200, evil origin 403, 600 chars 400, 11th req 429 (RATE_LIMITER binding, local)
+- 15:10 chat: AskResume.vue + site.ask (en/zh) + CSS; build w/o VITE_CHAT_URL exit 0, no chat chunk in docs JS
+- 15:13 chat: done — e2e 15/15 PASS, 0 console errors (worker up), shots in integration-shots/chat/; docs rebuilt with VITE_CHAT_URL unset (no chat JS); no API-key prefix found in repo
+- 2026-12-10 15:39 story beats v4 + Read the full story links: code done (data, engine, Flight.vue, Site.vue ids, router scrollBehavior); testing on dev server
+- 2026-12-10 15:42 story beats v4: 24 beat shots + contact sheets, 8 link checks, reduced-motion + phone checks in integration-shots/v4/; zero console errors; npm run build done
+- 15:42 chat review fixes: origins prod-only (+.dev.vars), neutral context + banned-word test, strict history, 16KB body cap, maxRetries 0, KV daily cap 300; 38/38 tests; launcher padding fixed

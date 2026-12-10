@@ -22,7 +22,9 @@ export default {
   // (services, users, platforms); industry detail stays in the experience record.
   site: {
     nav: { bring: "What I bring", work: "Experience", oss: "Open source", skills: "Toolbox", contact: "Contact" },
-    langSwitch: { label: "中文", to: "/zh-tw" },
+    langSwitch: { label: "中文", to: "/zh-tw", tourTo: "/zh-tw/tour" },
+    // two views of the same site: the classic resume (default) and the opt-in tour (the flight)
+    modes: { label: "View", resume: "Resume", tour: "Tour", resumeTo: "/", tourTo: "/tour", heroTour: "Take the 45-second tour" },
     hero: {
       nameLines: ["White", "Chang"],
       altName: "張育誠",
@@ -182,6 +184,99 @@ export default {
     },
     skills: { title: "What's in the toolbox", hint: "Pick a language to see what I use with it." },
     contact: { title: "Open a connection.", sub: "Senior Backend Engineer · Go · Java · Lua" },
+    // "Ask my resume" chat (components/AskResume.vue). Shown only when VITE_CHAT_URL is set at build time.
+    // Every suggested question is answerable from the record: role → experience[0]; duplicate claims →
+    // bring story 1 / experience "Reward Claim" section; AI agents → aiWorkflow; open source → project + oss.
+    ask: {
+      open: "Ask about my work",
+      title: "Ask about my work",
+      note: "Answers by an AI from this resume. Your question is sent to Anthropic.",
+      suggestLabel: "Try one of these",
+      suggestions: [
+        "What is White's current role?",
+        "How did he stop duplicate claims?",
+        "How does he work with AI agents?",
+        "What has he built in open source?",
+      ],
+      inputLabel: "Your question",
+      placeholder: "Ask about White's work…",
+      send: "Send",
+      close: "Close",
+      you: "You",
+      ai: "AI assistant",
+      thinking: "Thinking…",
+      error: "Couldn't get an answer right now. Please try again in a moment.",
+      tooLong: "Up to 500 characters.",
+    },
+    // Top flight (toy harbor town at night). Metaphor layer only: every line restates a field above
+    // (hero / bring / oss / work / contact) or the experience record; the film itself carries no text.
+    flight: {
+      hint: "Scroll",
+      skip: "Read the resume",
+      fullStory: "Read the full story →",
+      readFull: "Read the full resume",
+      stops: [
+        {
+          id: "overview", label: "White Chang",
+          eyebrow: "Senior Backend Engineer",
+          title: "White Chang",
+          body: "I keep high-concurrency online systems correct, fast and steady through change, and I use AI agents to deliver faster.",
+          tags: ["~15 years of backend engineering", "Real-time, high-concurrency systems", "Open source: go-masker, 130+ GitHub stars"],
+        },
+        {
+          id: "gate", label: "What I bring · 1",
+          eyebrow: "What I bring · 1",
+          title: "Duplicate claims stopped completely, and a query went from minutes to milliseconds.",
+          beats: [
+            "Two taps from the same user head for a once-a-day claim. The check behind it is slow.",
+            "Both reach the check at the same moment, and both get through. One user, several grants.",
+            "Now only the first tap passes, and the check takes a few hundred milliseconds, not minutes. Duplicate claims stopped completely.",
+          ],
+          story: "story-race",
+        },
+        {
+          id: "port", label: "What I bring · 2",
+          eyebrow: "What I bring · 2",
+          title: "8 platforms moved into containers. None needed a rollback.",
+          beats: [
+            "Several platforms still run on bare-metal servers, and some saved settings no longer match what is live.",
+            "Settings and data checked first, then one platform at a time, each in a scheduled maintenance window.",
+            "8 platforms moved, June–November 2026. None needed a rollback.",
+          ],
+          story: "story-migrate",
+          tags: ["Tamper path closed", "Injected code removed, evidence kept"],
+        },
+        {
+          id: "workshop", label: "What I bring · 3",
+          eyebrow: "What I bring · 3",
+          title: "AI writes the code. It never signs off on its own work.",
+          beats: [
+            "One AI agent writes the code.",
+            "A separate agent checks it. The writer never checks its own work.",
+            "Only checked work ships. I decide the architecture and make the final call.",
+          ],
+          story: "story-delegate",
+        },
+        {
+          id: "lighthouse", label: "Open source",
+          eyebrow: "Open source",
+          title: "Things I've put on GitHub",
+          beats: [
+            "Jarvis: a live panel that shows what every AI agent is doing and what it costs.",
+            "memory-mcp: preferences, past pitfalls and unfinished work are saved when a session ends.",
+            "The next session picks them up, so agents don't start from zero.",
+          ],
+          story: "oss",
+          tags: ["Jarvis", "memory-mcp"],
+        },
+        {
+          id: "pier", label: "Contact",
+          eyebrow: "Experience · Contact",
+          title: "Open a connection.",
+          body: "~15 years of backend engineering; Senior Backend Engineer at Tyche Tech Co, Ltd since Jan. 2021.",
+        },
+      ],
+    },
     scenes: {
       race: {
         labels: { req: ["User taps"], c1: ["1 · Claimed?"], c2: ["2 · Qualifies?", "slow query"], grant: ["3 · Grant"], mark: ["Redis marker"] },

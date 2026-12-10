@@ -48,6 +48,10 @@ src/
     ResumePdf.vue    # PDF 專用一頁式版面（/#/pdf、/#/pdf/zh-tw）
   components/
     RepoDemo.vue     # 開源卡片裡的 demo：打字終端機、Jarvis README 示範錄影、遮罩切換、角色流程
+    Flight.vue       # 導覽模式的飛行：掛上 scrub engine（同一個 lazy chunk），文案取 site.flight
+  flight/
+    base.js          # FLIGHT_BASE：片段與海報的路徑（唯一開關）
+    scrub-engine.js  # 捲動對應影片時間的引擎（複製自 snacky-isle-site，ES module＋destroy＋prefetch）
   gl/
     scenes.js        # 故事場景：每個場景是一張小圖（節點＋連線）加一段迴圈腳本
     field.js         # three.js 引擎：粒子畫出場景、封包、投影 DOM 標籤與字幕、對齊 DOM slot
@@ -68,6 +72,9 @@ scripts/
 - 新增故事：`scenes.js` 加場景 → 兩個語言檔加 `site.scenes.<key>` → `Site.vue`（或資料的 steps／chapters）加一段 `data-scene`。
 - 目前場景：words（hero，粒子逐一拼出 `site.hero.words` 的技術名稱）、race＋index（強項 1 的故事）、tamper／inject／migrate（強項 2）、delegate＋guard（強項 3）、timeline／poc／hash（經歷）、handshake（聯絡）、dust（無圖）。
 - 故事場景的腳本順序一律跟文字一樣：先演「原本的情況」，再演「出了什麼事」，最後演「怎麼解／結果」；字幕（`caps`）逐段對應。
+- 飛行（`Flight.vue`）只出現在導覽模式（`/#/tour`、`/#/zh-tw/tour`），是比喻層（夜裡的玩具港口小鎮）：事實一律只放在 `site.flight` 的 DOM 文案（每句重述 `src/data` 已有的欄位），影片本身 NEVER 帶文字；片段與海報從 `production/` 重新產生（站點、時間窗見 `production/WORLD.md`），NEVER 手改 `public/flight/`。
+- 故事站（gate／port／workshop／lighthouse）用 `beats: [b1, b2, b3]` 取代 `body`：b1＝情況、b2＝問題、b3＝做法＋結果（lighthouse：問題、Jarvis、memory-mcp），每句白話、重述該故事的 `head`／`tldr`／`detail` 或 `oss.lines`，結果只用已確認的成果；兩個語言檔結構一致。時間合約：影片把每個站點片段等分三段演同一個故事（`production/WORLD.md` 的站點時間窗），引擎依片段的 `currentTime / duration` 落在第幾個三分之一顯示第幾個 beat（不看原始捲動，`linger` 下也同步）；改站點時間窗或三段演法時，beats 一律跟著對。reduced-motion 三句一起顯示。hero／pier 維持單一 `body`。
+- 兩種模式由網址決定，預設是一般履歷：一般履歷 NEVER 載入飛行 chunk（`Flight.vue` 用 `defineAsyncComponent`），導覽模式 NEVER 載入 three.js。nav 的「Resume | Tour」切換、hero 的導覽按鈕、語言切換的路徑在 `site.modes`（`resumeTo`／`tourTo`）與 `site.langSwitch`（`to`／`tourTo`）；切語言保留模式、切模式保留語言。切換模式用 View Transitions 淡入淡出（reduced-motion 或不支援時直接切換），由 `router.js` 處理。
 
 ## 資料維護原則
 - **履歷內容一律放 `src/data/`**；component 只負責渲染。
@@ -82,6 +89,14 @@ scripts/
 - 開源 demo（`RepoDemo.vue`）的指令、範例值、分頁與角色名稱一律取自各 repo README；NEVER 編造輸出或數據。Jarvis 錄影只用 repo README 的示範 session，說明要保留「非即時資料」字樣。
 - 聯絡方式只用 `shared.js` 的 `contact`。
 
+## 聊天（Ask my resume）
+- 後端是 `chat/` 的 Cloudflare Worker（`chat/src/chat.js`：驗證、CORS、限流、system prompt、呼叫 Claude）；前端是 `src/components/AskResume.vue`，文案在兩個語言檔的 `site.ask`（建議問題一律能從紀錄欄位回答，en／zh 同步）。
+- 回答一律只來自 `src/data/`：`chat/build-context.mjs` 把兩個語言檔寫成 `chat/src/context.json` 放進 system prompt。NEVER 在 system prompt 或 Worker 裡另寫履歷事實。
+- `src/data/` 改了 → 在 `chat/` 跑 `npm run deploy`（會先重建 context.json）；只 build 網站不會更新聊天知道的內容。
+- 只有 build 時設定 `VITE_CHAT_URL`（`.env.production`，Worker 網址不是機密）才會出現按鈕；只在一般履歷路由，導覽模式與 PDF／列印 NEVER 出現。
+- API key 只存在 Wrangler secret `ANTHROPIC_API_KEY`；NEVER 寫進 repo、`wrangler.toml`、`.dev.vars` 或前端。本機測試一律 `.dev.vars` 設 `MOCK=1`，localhost origin 也只放 `.dev.vars`（`wrangler.toml` 只允許 GitHub Pages）。部署步驟見 `chat/README.md`。
+- `build-context.mjs` 會把紀錄欄位的產業用詞改成中性詞，留下任何禁用詞（玩家、獎勵、博弈、Lobby、gaming、casino、player、reward、帶領、主導）就失敗；資料新增這類詞時在它的 `NEUTRAL` 補規則，NEVER 刪掉檢查。
+
 ## 動態與效能規則
 - 一律尊重 `prefers-reduced-motion`：不跑動畫迴圈，場景只畫定格（`still` 時間點），大頭照用 `<img>`，demo 顯示最終狀態。
 - 沒有 WebGL 時不下載 three.js、隱藏舞台欄；NEVER 讓 console 出現錯誤。
@@ -92,8 +107,9 @@ scripts/
 ## 路由
 | 路由 | 說明 |
 |---|---|
-| `/#/`（`/#/en`、`/#/legacy` 會轉址到這裡） | 英文版 |
-| `/#/zh-tw`（`/#/legacy/zh-tw` 會轉址到這裡） | 中文版 |
+| `/#/`（`/#/en`、`/#/legacy` 會轉址到這裡） | 英文版（一般履歷，預設） |
+| `/#/zh-tw`（`/#/legacy/zh-tw` 會轉址到這裡） | 中文版（一般履歷） |
+| `/#/tour` `/#/zh-tw/tour` | 導覽模式（只有飛行，看完接回一般履歷） |
 | `/#/pdf` `/#/pdf/zh-tw` | PDF 專用版面（不在導航列） |
 
 ## 注意事項

@@ -22,3 +22,21 @@ yarn-error.log*
 
 # required by scripts/generate-pdf.py (text-layer check)
 !scripts/pdf-text.swift
+
+# blender renders
+production/renders/desk*/
+production/renders/diag/
+production/renders/lampcheck/
+production/renders/anim-check/
+production/renders/*.log
+production/lookdev/*.log
+*.blend1
+production/renders/preview*/
+production/integration-shots/
+__pycache__/
+
+# chat worker (chat/README.md)
+chat/node_modules/
+chat/.wrangler/
+.dev.vars
+production/lookdev/

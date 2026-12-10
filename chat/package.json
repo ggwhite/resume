@@ -1,0 +1,19 @@
+{
+  "name": "resume-chat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "context": "node build-context.mjs",
+    "dev": "npm run context && wrangler dev",
+    "deploy": "npm run context && wrangler deploy",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12",
+    "wrangler": "^4.86.0"
+  }
+}

@@ -21,7 +21,9 @@ export default {
   // （服務、使用者、平台）；產業細節留在工作經歷紀錄裡。
   site: {
     nav: { bring: "我能做什麼", work: "經歷", oss: "開源", skills: "工具箱", contact: "聯絡" },
-    langSwitch: { label: "EN", to: "/" },
+    langSwitch: { label: "EN", to: "/", tourTo: "/tour" },
+    // 同一個網站的兩種看法：一般履歷（預設）與選擇進入的導覽（飛行）
+    modes: { label: "檢視方式", resume: "履歷", tour: "導覽", resumeTo: "/zh-tw", tourTo: "/zh-tw/tour", heroTour: "看 45 秒導覽" },
     hero: {
       nameLines: ["張育誠"],
       altName: "White Chang",
@@ -181,6 +183,99 @@ export default {
     },
     skills: { title: "工具箱裡有什麼", hint: "點一個語言，看我搭配什麼用。" },
     contact: { title: "建立連線。", sub: "資深後端工程師 · Go · Java · Lua" },
+    // 「問問我的經歷」聊天（components/AskResume.vue）。只有 build 時設定 VITE_CHAT_URL 才會出現。
+    // 建議問題都能從紀錄欄位回答：職位 → experience[0]；重複領取 → bring 故事 1／experience 的領取 Bug 段；
+    // AI agent → aiWorkflow；開源 → project＋oss。
+    ask: {
+      open: "問問我的經歷",
+      title: "問問我的經歷",
+      note: "由 AI 根據這份履歷回答。你的問題會傳送給 Anthropic。",
+      suggestLabel: "可以試試這些問題",
+      suggestions: [
+        "他現在的職位是什麼？",
+        "他怎麼解決重複領取的問題？",
+        "他怎麼和 AI agent 協作？",
+        "他做過哪些開源專案？",
+      ],
+      inputLabel: "你的問題",
+      placeholder: "問問他的工作經歷…",
+      send: "送出",
+      close: "關閉",
+      you: "你",
+      ai: "AI 助理",
+      thinking: "思考中…",
+      error: "現在無法取得回答，請稍後再試。",
+      tooLong: "最多 500 個字。",
+    },
+    // 頂部飛行（夜裡的玩具港口小鎮）。只是比喻層：每一句都重述上面的欄位
+    // （hero／bring／oss／work／contact）或經歷紀錄；影片本身不帶任何文字。
+    flight: {
+      hint: "往下捲動",
+      skip: "直接看履歷",
+      fullStory: "看完整故事 →",
+      readFull: "看完整履歷",
+      stops: [
+        {
+          id: "overview", label: "張育誠",
+          eyebrow: "資深後端工程師",
+          title: "張育誠",
+          body: "我讓高併發的線上系統算得對、跑得快、改版上線穩得住，並用 AI agent 加快交付。",
+          tags: ["約 15 年後端開發", "即時、高併發的線上系統", "開源 go-masker：GitHub 130+ stars"],
+        },
+        {
+          id: "gate", label: "我能做什麼 · 1",
+          eyebrow: "我能做什麼 · 1",
+          title: "重複領取完全停止，查詢從幾分鐘降到幾百毫秒。",
+          beats: [
+            "同一位使用者連點兩次，都要去領一天只能領一次的東西；後面那道檢查很慢。",
+            "兩次點擊同時到了檢查，也同時都通過：同一個人，領到好幾次。",
+            "現在只有第一次點擊能通過，檢查只要幾百毫秒，不再是幾分鐘。重複領取完全停止。",
+          ],
+          story: "story-race",
+        },
+        {
+          id: "port", label: "我能做什麼 · 2",
+          eyebrow: "我能做什麼 · 2",
+          title: "8 個平台搬進容器，沒有一次需要 rollback。",
+          beats: [
+            "多個平台還跑在裸機上，存下來的設定有一部分早就和正式環境不一致。",
+            "先比對設定與資料，再一次搬一個平台，每個都在排定的維護時段內完成。",
+            "2026 年 6 月到 11 月，8 個平台搬遷完成，沒有一次需要 rollback。",
+          ],
+          story: "story-migrate",
+          tags: ["竄改的路關上了", "清掉注入的程式碼，證據留著"],
+        },
+        {
+          id: "workshop", label: "我能做什麼 · 3",
+          eyebrow: "我能做什麼 · 3",
+          title: "AI 負責寫程式，但不能自己驗收自己。",
+          beats: [
+            "一個 AI agent 負責寫程式。",
+            "另一個獨立的 agent 負責檢查；寫的人從不檢查自己的成果。",
+            "只有檢查過的才會上線。架構由我決定，最後也由我拍板。",
+          ],
+          story: "story-delegate",
+        },
+        {
+          id: "lighthouse", label: "開源",
+          eyebrow: "開源",
+          title: "我放上 GitHub 的東西",
+          beats: [
+            "Jarvis：即時面板，看每個 AI agent 正在做什麼、花了多少。",
+            "memory-mcp：session 結束時，存下偏好、踩過的坑與未完成的工作。",
+            "下一個 session 會接著用，agent 不必從零開始。",
+          ],
+          story: "oss",
+          tags: ["Jarvis", "memory-mcp"],
+        },
+        {
+          id: "pier", label: "聯絡",
+          eyebrow: "經歷 · 聯絡",
+          title: "建立連線。",
+          body: "約 15 年後端開發；2021/01 起在大極科技 (TycheTech) 擔任資深後端工程師。",
+        },
+      ],
+    },
     scenes: {
       race: {
         labels: { req: ["使用者點擊"], c1: ["1 · 領過了嗎？"], c2: ["2 · 符合資格？", "慢查詢"], grant: ["3 · 發放"], mark: ["Redis 標記"] },
