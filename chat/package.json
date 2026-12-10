@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "context": "node build-context.mjs",
     "dev": "npm run context && wrangler dev",
@@ -14,6 +17,6 @@
   },
   "devDependencies": {
     "vitest": "^4.1.12",
-    "wrangler": "^4.86.0"
+    "wrangler": "^4.172.1"
   }
 }

@@ -32,10 +32,11 @@ The API key lives only in a Wrangler secret named `ANTHROPIC_API_KEY`. It is nev
 
 ## Deploy (you run these)
 
-Uses Wrangler 4.86 (pinned so it runs on Node 20; newer Wrangler needs Node ≥ 22.12).
+Uses Wrangler 4.x, which needs Node ≥ 22.12 (`chat/.nvmrc` pins Node 22).
 
 ```bash
 cd chat
+nvm use 22
 npm install
 
 # 1. log in to Cloudflare (opens a browser)
@@ -78,6 +79,7 @@ grant / 服務、使用者、平台、發放) and fails if a banned word (玩家
 
 ```bash
 cd chat
+nvm use 22
 # local-only settings; never put a real key here
 printf 'MOCK=1\nALLOWED_ORIGINS=https://ggwhite.github.io,http://localhost:5173,http://localhost:4180\n' > .dev.vars
 npm test
