@@ -3,16 +3,13 @@ import { contact, programming } from './shared'
 export default {
   pdf: "/resume/WhiteChang-Resume.en.pdf",
   labels: {
-    summary: "Summary of Qualifications",
     experience: "Employment History",
     project: "Freelance & Side Projects",
-    personalInfo: "Personal Info",
     programming: "Programming",
     tools: "Tools",
     education: "Education",
     competencies: "Core Competencies",
     aiWorkflow: "AI-Augmented Development",
-    print: "Print / Save PDF",
     download: "Download PDF",
   },
   // Voice and staging for the interactive site: headlines, stories, scene labels.
@@ -21,15 +18,20 @@ export default {
   // stories, or the repos' READMEs. Headlines, hero and diagrams use neutral terms
   // (services, users, platforms); industry detail stays in the experience record.
   site: {
+    // <title> and description of the prerendered page (scripts/prerender.mjs) and of the live tab (App.vue)
+    seo: {
+      title: "White Chang (張育誠) — Senior Backend Engineer · Go, Java, Lua",
+      description: "Senior backend engineer in Taipei with nearly 15 years in Go, Java and Lua. Cut 8 platforms over to containers with no rollback; author of go-masker (130+ GitHub stars).",
+    },
     nav: { bring: "What I bring", work: "Experience", oss: "Open source", skills: "Toolbox", contact: "Contact" },
-    langSwitch: { label: "中文", to: "/zh-tw", tourTo: "/zh-tw/tour" },
+    langSwitch: { label: "中文", to: "/zh-tw/", tourTo: "/zh-tw/tour/" },
     // two views of the same site: the classic resume (default) and the opt-in tour (the flight)
-    modes: { label: "View", resume: "Resume", tour: "Tour", resumeTo: "/", tourTo: "/tour", heroTour: "Take the 45-second tour" },
+    modes: { label: "View", resume: "Resume", tour: "Tour", resumeTo: "/", tourTo: "/tour/", heroTour: "Take the 45-second tour" },
     hero: {
       nameLines: ["White", "Chang"],
       altName: "張育誠",
       value: "I keep high-concurrency online systems correct, fast and steady through change, and I use AI agents to deliver faster.",
-      chips: ["~15 years of backend engineering", "Real-time, high-concurrency systems", "Open source: go-masker, 130+ GitHub stars"],
+      chips: ["~15 years of backend engineering", "8 platforms containerized, no rollback", "Open source: go-masker, 130+ GitHub stars"],
       stack: "Go · Java · Lua",
       contact: "Contact",
       words: ["Go", "Java", "Lua", "Redis", "MongoDB", "MySQL", "gRPC", "Docker", "Kubernetes"],
@@ -121,7 +123,7 @@ export default {
     },
     work: {
       title: "Experience",
-      sub: "Nearly 15 years across gaming, payment and enterprise systems.",
+      sub: "Nearly 15 years across online platforms, payment and enterprise systems.",
       role: "Architecture planning and technical decisions in a 5–10 person team: weighing whether a change should be made at all, what it touches, and what it risks. The cases above are from here.",
       notes: [
         { scene: "poc", head: "Knowing when not to ship.", text: "Three platforms had grown up on three different stacks. I planned a single backend for them (microservices over gRPC, with a tamper-resistant data layer: HMAC signing, a state machine, an audit trail) and built it to a working POC. Then I evaluated the migration separately from the design and stopped: a full rewrite was too risky for live platforms. Nothing from it went to production." },
@@ -137,6 +139,7 @@ export default {
       ],
       record: "Full record",
       earlier: "Before that",
+      oldest: "Earlier roles, 2011 – 2016",
     },
     quote: "Whoever writes the code never verifies it.",
     oss: {
@@ -221,7 +224,7 @@ export default {
           eyebrow: "Senior Backend Engineer",
           title: "White Chang",
           body: "I keep high-concurrency online systems correct, fast and steady through change, and I use AI agents to deliver faster.",
-          tags: ["~15 years of backend engineering", "Real-time, high-concurrency systems", "Open source: go-masker, 130+ GitHub stars"],
+          tags: ["~15 years of backend engineering", "8 platforms containerized, no rollback", "Open source: go-masker, 130+ GitHub stars"],
         },
         {
           id: "gate", label: "What I bring · 1",
@@ -318,25 +321,20 @@ export default {
     },
   },
   pdfHighlights: {
-    Tyche: "3 game server projects (Lua/Skynet, Golang). Fixed reward-claim race condition, MongoDB optimization on 2.7M records/day. Redis key restructuring (Hash instead of SCAN). Redis tampering investigation: moved sensitive state into process memory, Docker isolation; handled a Lua code injection via the Skynet debug console. CI/CD pipeline with Docker/Harbor/Helm. Handled containerization of multiple platforms, migrating from bare metal (Harbor/ECR releases, cutover runbooks, data verification scripts); introduced a shared team knowledge base and AI collaboration rules.",
-    Terpro: "Built a reusable game mechanics framework, cutting new-game development time by over 50%. Kubernetes/Helm deployment.",
+    Tyche: "3 server projects (Lua/Skynet, Golang). Root-caused a race condition behind duplicate claims: the duplicates stopped completely, and the slow query behind them went from several minutes to a few hundred milliseconds (compound indexes, pre-built daily, ~2.7M records/day). Cut 8 platforms over from bare metal to Docker in production (Jun. – Nov. 2026), each in a scheduled maintenance window, with no rollback (cutover runbook, data comparison scripts, Harbor/ECR releases). Redis tampering incident: moved sensitive state into process memory, which closed that tampering path; handled a Lua code injection via the Skynet debug console. Introduced a shared team knowledge base and AI collaboration rules.",
+    Terpro: "Packaged the mechanics that products share into a reusable Golang framework. Designed and maintained Helm chart deployments on Kubernetes.",
     WistronITS: "Mentored 2 engineers. Built the OpenId, Product, Payment and Stock services and a Kafka forwarder. Jenkins/Nexus CI toolchain.",
   },
-  about: "Senior backend engineer with nearly 15 years of software development experience, specializing in high-concurrency distributed systems. I focus on solving problems — performance bottlenecks, deployment automation, system security — not memorizing frameworks. Domain experience spans real-time gaming platforms (multi-server architectures serving multiple concurrent titles), payment processing, and enterprise APIs. My workflow is AI-augmented: Claude Code runs as my main session for planning and final decisions, delegating file search, implementation, and verification to subagents on different models (whoever writes the code never verifies it); harness rule files keep AI behavior in check, and my self-built memory-mcp carries context across sessions. I catch what AI misses — production observability, security hardening, system integrity.",
+  about: "Senior backend engineer with nearly 15 years of software development experience, specializing in high-concurrency distributed systems. I focus on solving problems — performance bottlenecks, deployment automation, system security — not memorizing frameworks. Domain experience spans online game platforms (multi-server architectures, several platforms live at once), payment processing, and enterprise APIs. My workflow is AI-augmented: Claude Code runs as my main session for planning and final decisions, delegating file search, implementation, and verification to subagents on different models (whoever writes the code never verifies it); harness rule files keep AI behavior in check, and my self-built memory-mcp carries context across sessions. I catch what AI misses — production observability, security hardening, system integrity.",
   competencies: [
     {
-      title: "Architecture Evaluation & Modernization",
-      description: "Planned a microservice / gRPC unification of a multi-platform game backend and built it to a working POC (not in production), including a tamper-resistant data layer (HMAC signing, state machine, audit trail). Evaluated it and stopped the project: a full rewrite was too risky for live platforms.",
-      tech: "Golang, gRPC, Protobuf, Redis",
-    },
-    {
       title: "High-Concurrency Backend Architecture",
-      description: "Designed multi-server distributed systems (Gate/Lobby/Game) across 10+ repositories and multiple platforms. Built reusable frameworks that cut new title development cycles by over 50%.",
+      description: "Designed multi-server distributed systems across 10+ repositories and multiple platforms, and packaged the mechanics that products share into a reusable framework.",
       tech: "Lua/Skynet, Golang, TCP/WebSocket, gRPC",
     },
     {
       title: "Database & Cache Optimization",
-      description: "Diagnosed full-collection scans on ~2.7M records/day and designed compound indexes. Restructured Redis key architecture to eliminate excessive SCAN operations.",
+      description: "Diagnosed full-collection scans on ~2.7M records/day and designed compound indexes: the query went from several minutes to a few hundred milliseconds. Restructured Redis key architecture to eliminate excessive SCAN operations.",
       tech: "MongoDB, Redis, MySQL, PostgreSQL",
     },
     {
@@ -346,22 +344,26 @@ export default {
     },
     {
       title: "Security & Data Integrity",
-      description: "Investigated Redis data tampering incidents and traced the full attack chain. After confirming app-layer validation was bypassed once the secret was exposed, moved sensitive state for the affected games into process memory and isolated the environment with Docker.",
+      description: "Investigated Redis data tampering incidents and traced the full attack chain. After confirming app-layer validation was bypassed once the secret was exposed, moved the sensitive state of the affected services into process memory, which closed that tampering path, and isolated the environment with Docker.",
+    },
+    {
+      title: "Architecture Evaluation & Modernization",
+      description: "Planned a microservice / gRPC unification of a multi-platform backend and built it to a working POC (not in production), including a tamper-resistant data layer (HMAC signing, state machine, audit trail). Evaluated it and stopped the project: a full rewrite was too risky for live platforms.",
+      tech: "Golang, gRPC, Protobuf, Redis",
     },
   ],
   aiWorkflow: {
-    intro: "Claude Code is my main session for day-to-day work — debugging, investigation, and architecture discussions happen there, with me owning planning and final decisions. Implementation and verification are delegated to subagents on different models depending on the task.",
+    intro: "Claude Code is my main session for debugging, investigation, and architecture discussions; I own planning and final decisions. Implementation and verification go to subagents on different models.",
     points: [
       "Multi-model subagent delegation: lightweight models handle file search and routine chores, a worker handles implementation, and a separate, independent verifier signs off — whoever writes the code never verifies it",
       "Architect-first workflow: I make architecture decisions (module boundaries, protocols, security model), then use AI agents for implementation — catching production blind spots that AI overlooks, like logging coverage and security hardening",
       "Engineering guardrails for AI: harness rule files (CLAUDE.md / AGENTS.md) constrain AI behavior and enforce project conventions; my self-built memory-mcp provides cross-session memory so preferences, past pitfalls, and unfinished work carry over to the next session",
-      "Cross-stack delivery: nearly 15 years across Golang, Java, Lua, JavaScript — combined with AI collaboration, enables rapid context-switching across any tech stack",
     ],
   },
   profile: {
     name: "White Chang",
     position: "Senior Backend Engineer",
-
+    location: "Taipei, Taiwan",
     ...contact,
     programming,
     tools: {
@@ -374,7 +376,7 @@ export default {
     },
   },
   summary: [
-    "Nearly 15 years of software development experience, building high-concurrency distributed systems across gaming, payment, and enterprise domains.",
+    "Nearly 15 years of software development experience, building high-concurrency distributed systems across online platforms, payment, and enterprise domains.",
     "Hands-on MongoDB performance tuning and Redis architecture optimization at scale (~2.7M records/day).",
     "Proficient in Kubernetes, Docker, and GitLab CI/CD; experienced in hybrid cloud/on-premise deployments.",
     "AI-augmented workflow practitioner — runs Claude Code with multi-model subagent delegation (implementation and verification kept separate), and built memory-mcp to give AI agents cross-session memory.",
@@ -397,20 +399,21 @@ export default {
         ],
         "Containerization Migration (Jun. 2026 – Nov. 2026)": [
           "Migrated game services and back-office systems for multiple platforms from bare metal to Docker containers (Docker Compose, healthchecks, environment-variable-based config injection)",
+          "Cut 8 platforms over to production, each in its scheduled maintenance window, with no rollback",
           "Pushed images to Harbor / AWS ECR and released via GitLab tag pipelines triggered by git tags; fixed a missing CI rule that prevented tag pipelines from running",
           "Wrote the production cutover runbook — step-by-step from write freeze and data sync to reopening traffic, with clear completion criteria for each step",
           "Built data comparison and config validation scripts for MySQL / Redis / MongoDB across old and new environments; the fix-up tool defaults to dry-run, writes only when explicitly told to, and backs up original values first",
           "Pulled production configs back and compared them against git key by key (semantic, not textual), surfacing settings where git had drifted from production to prevent config regressions at launch",
         ],
         "Reward Claim Bug Investigation & Performance Optimization": [
-          "Investigated a financial-loss bug where players could claim rewards multiple times; root-caused to a race condition (concurrent requests passing the check simultaneously), fixed with a Redis-based dedup marker",
-          "Diagnosed full-collection scan on ~2.7M records/day, designed compound indexes, implemented Lua scheduler to pre-build daily indexes automatically, and generalized the fix to other large collections",
+          "Investigated a financial-loss bug where players could claim rewards multiple times; root-caused to a race condition (concurrent requests passing the check simultaneously), fixed with a Redis-based dedup marker; duplicate claims stopped completely",
+          "Diagnosed full-collection scan on ~2.7M records/day, designed compound indexes, implemented Lua scheduler to pre-build daily indexes automatically, and generalized the fix to other large collections; the query went from several minutes to a few hundred milliseconds",
         ],
         "Redis Architecture Optimization": [
           "Refactored key structure to Hash (rid as field), eliminated excessive SCAN operations",
         ],
         "Security Hardening": [
-          "Investigated Redis data tampering, traced full attack chain (game state forgery + transaction record tampering); after confirming app-layer validation was bypassed once the secret was exposed, moved sensitive state for the affected games into process memory and isolated the environment with Docker",
+          "Investigated Redis data tampering, traced full attack chain (game state forgery + transaction record tampering); after confirming app-layer validation was bypassed once the secret was exposed, moved sensitive state for the affected games into process memory, which closed that tampering path, and isolated the environment with Docker",
           "Designed a tamper-resistant architecture (HMAC signing, state machine, audit trail) and built it to a working POC (not in production)",
           "Handled a Lua code injection via the Skynet debug console: set up monitoring and preserved evidence first, then restarted affected services to clear the injected code from memory",
         ],
@@ -441,7 +444,6 @@ export default {
       description: {
         "Game Mechanics Framework (Golang)": [
           "Encapsulated shared game mechanics into a reusable framework",
-          "Reduced new game development cycle by over 50% through framework reuse",
         ],
         "Kubernetes Deployment": [
           "Designed and maintained Helm chart deployment scripts",
@@ -481,7 +483,7 @@ export default {
       id: "Kangda",
       company: "Kangda Info Corp.",
       position: "Software Engineer",
-      start: "Jul. 2015",
+      start: "Jun. 2015",
       end: "Aug. 2016",
       description: {
         "Developed project for MOST(Ministry of Science and Technology, R.O.C.)": "",
@@ -511,6 +513,15 @@ export default {
     },
   ],
   project: [
+    {
+      id: "go-masker",
+      name: "go-masker — Sensitive Data Masking Library for Go (open source, 130+ GitHub stars)",
+      start: "Apr. 2019",
+      end: "Present",
+      description: [
+        "Open-source Go library for masking sensitive fields (names, emails, phones, IDs, cards) in logs and API output via struct tags (github.com/ggwhite/go-masker, 130+ GitHub stars)",
+      ],
+    },
     {
       id: "memory-mcp",
       name: "memory-mcp — Cross-Session Memory for AI Coding Agents (open source, personal)",
@@ -544,16 +555,6 @@ export default {
       ],
     },
     {
-      id: "go-masker",
-      name: "go-masker — Sensitive Data Masking Library for Go (open source, personal)",
-      start: "Apr. 2019",
-      end: "Present",
-      pdf: false,
-      description: [
-        "Open-source Go library for masking sensitive fields (names, emails, phones, IDs, cards) in logs and API output via struct tags (github.com/ggwhite/go-masker, 130+ GitHub stars)",
-      ],
-    },
-    {
       id: "PGS",
       name: "PGS Game Server (solo)",
       start: "Dec. 2022",
@@ -577,6 +578,7 @@ export default {
     },
     {
       id: "CarePro",
+      pdf: false,
       name: "Muxin CarePro CMS (5 members)",
       start: "Nov. 2013",
       end: "Mar. 2015",

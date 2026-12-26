@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07070c">
+    <link rel="icon" href="/resume/favicon.ico">
+    <script>
+      // links from before the site had real paths: /resume/#/zh-tw → /resume/zh-tw
+      if (location.hash.startsWith('#/')) {
+        var path = location.hash.replace(/^#\/+/, '')
+        if (path) location.replace('/resume/' + path)
+        else history.replaceState(null, '', location.pathname + location.search)
+      }
+    </script>
+    <title>White Chang (張育誠) — Senior Backend Engineer · Go, Java, Lua</title>
+    <meta name="robots" content="noindex">
+    <noscript><style>.rv { opacity: 1 !important; transform: none !important; } .sec h2 .w i { transform: none !important; }</style></noscript>
+    <script type="module" crossorigin src="/resume/assets/index-DeKaJsxo.js"></script>
+    <link rel="stylesheet" crossorigin href="/resume/assets/index-4qSeoA6c.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

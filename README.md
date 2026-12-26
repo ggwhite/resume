@@ -11,9 +11,10 @@ Live: [https://ggwhite.github.io/resume/](https://ggwhite.github.io/resume/)
 ```bash
 npm install
 npm run dev      # dev server
-npm run build    # production build into docs/ (served by GitHub Pages at /resume/)
+npm run build    # production build into docs/, one prerendered page per route (GitHub Pages, /resume/)
 npm run preview  # serve the production build locally
 npm run pdf      # regenerate both PDFs (see below)
+npm run og       # regenerate the link-preview images public/og.{en,zh-tw}.png
 ```
 
 ## How it is built
@@ -21,14 +22,15 @@ npm run pdf      # regenerate both PDFs (see below)
 | Path | What |
 |---|---|
 | `src/data/en.js`, `src/data/zh-tw.js` | All content, one file per language. `site` holds the site's voice (headlines, story steps, scene labels and captions); the rest is the plain record the PDF prints. Keep the two files in sync. |
-| `src/data/shared.js` | Contact details, programming skills, open-source repo links and star counts. |
-| `src/views/Site.vue` | The interactive site (`/#/` English, `/#/zh-tw` Chinese). Renders data only. |
+| `src/data/shared.js` | Contact details (the phone number is printed on the PDF only), programming skills, open-source repo links and star counts. |
+| `src/views/Site.vue` | The interactive site (`/` English, `/zh-tw/` Chinese). Renders data only. |
 | `src/components/RepoDemo.vue` | Live demos in the open-source cards: typed terminal, HUD sketch, masking toggle, role loop. |
 | `src/styles/site.css` | Site styles: tokens, layout, motion, reduced-motion and no-WebGL fallbacks. |
 | `src/gl/scenes.js` | The story scenes: each is a small diagram (nodes + edges) and a looping script that plays the story in the order the text tells it (situation, what went wrong, fix). The hero scene spells the stack in particles. |
 | `src/gl/field.js` | The three.js engine: a particle field draws the active scene's diagram and re-forms on every step; packets, projected DOM labels and captions; fits the scene into its DOM slot. |
 | `src/gl/portrait.js` | The portrait as a WebGL plane (full-colour photo, slice-in reveal, pointer ripple). |
-| `src/views/ResumePdf.vue` | Plain one-page layout for the PDF (`/#/pdf`, `/#/pdf/zh-tw`). |
+| `src/views/ResumePdf.vue` | Plain one-page layout for the PDF (`/pdf`, `/pdf/zh-tw`; dev server only, not in the build). |
+| `src/entry-server.js`, `scripts/prerender.mjs` | Render every public route to static HTML with its title, description, canonical, hreflang, Open Graph tags and JSON-LD. The browser hydrates it. |
 | `scripts/generate-pdf.py` | Prints the PDF routes with Chromium and checks the result. |
 | `scripts/pdf-text.swift` | Extracts a PDF's text with PDFKit (used by the check). |
 | `public/portfolio/` | Static portfolio assets, copied to `docs/portfolio/` unchanged. |
@@ -59,6 +61,14 @@ Every story has a plain layer (`head` = the result in plain words, `tldr` = one
 sentence anyone can follow) and an engineering layer (`detail`: situation, problem,
 what I did, result) inside a native `<details>`. The stage plays beside both; opening
 the detail lets individual paragraphs switch the scene (`detail[].scene`).
+
+### Pages and old links
+
+`npm run build` ends by writing `docs/index.html`, `docs/zh-tw/index.html`, `docs/tour/index.html` and
+`docs/zh-tw/tour/index.html`, so a crawler that runs no JavaScript still reads the whole resume. Old
+`/resume/#/…` links are sent to the matching path by a small script in `index.html`; any other address gets
+`404.html`, where the router goes to the home page. Components render on the server too: read `window` and
+`matchMedia` only in `onMounted` or in event handlers.
 
 ### Motion and fallbacks
 

@@ -3,16 +3,13 @@ import { contact, programming } from './shared'
 export default {
   pdf: "/resume/WhiteChang-Resume.zh-tw.pdf",
   labels: {
-    summary: "摘要",
     experience: "工作經歷",
     project: "接案與個人專案",
-    personalInfo: "個人資訊",
     programming: "程式語言",
     tools: "工具",
     education: "學歷",
     competencies: "核心能力",
     aiWorkflow: "AI 輔助開發",
-    print: "列印 / 存為 PDF",
     download: "下載 PDF",
   },
   // 互動網站的語氣與場景：標題、故事、場景標籤。
@@ -20,15 +17,20 @@ export default {
   // 已核可的面試故事，或各 repo README 裡的事實。標題、hero 與圖一律用中性詞
   // （服務、使用者、平台）；產業細節留在工作經歷紀錄裡。
   site: {
+    // 預先產生的靜態頁（scripts/prerender.mjs）與分頁（App.vue）使用的 <title> 與描述
+    seo: {
+      title: "張育誠 White Chang — 資深後端工程師｜Go・Java・Lua",
+      description: "台北的資深後端工程師，近 15 年 Go、Java、Lua 開發經驗。將 8 個平台切換到容器，沒有 rollback；開源專案 go-masker 作者（GitHub 130+ stars）。",
+    },
     nav: { bring: "我能做什麼", work: "經歷", oss: "開源", skills: "工具箱", contact: "聯絡" },
-    langSwitch: { label: "EN", to: "/", tourTo: "/tour" },
+    langSwitch: { label: "EN", to: "/", tourTo: "/tour/" },
     // 同一個網站的兩種看法：一般履歷（預設）與選擇進入的導覽（飛行）
-    modes: { label: "檢視方式", resume: "履歷", tour: "導覽", resumeTo: "/zh-tw", tourTo: "/zh-tw/tour", heroTour: "看 45 秒導覽" },
+    modes: { label: "檢視方式", resume: "履歷", tour: "導覽", resumeTo: "/zh-tw/", tourTo: "/zh-tw/tour/", heroTour: "看 45 秒導覽" },
     hero: {
       nameLines: ["張育誠"],
       altName: "White Chang",
       value: "我讓高併發的線上系統算得對、跑得快、改版上線穩得住，並用 AI agent 加快交付。",
-      chips: ["約 15 年後端開發", "即時、高併發的線上系統", "開源 go-masker：GitHub 130+ stars"],
+      chips: ["約 15 年後端開發", "8 個平台搬進容器，沒有 rollback", "開源 go-masker：GitHub 130+ stars"],
       stack: "Go · Java · Lua",
       contact: "聯絡我",
       words: ["Go", "Java", "Lua", "Redis", "MongoDB", "MySQL", "gRPC", "Docker", "Kubernetes"],
@@ -120,7 +122,7 @@ export default {
     },
     work: {
       title: "經歷",
-      sub: "近 15 年，橫跨遊戲、支付與企業系統。",
+      sub: "近 15 年，橫跨線上平台、支付與企業系統。",
       role: "在 5–10 人團隊中負責架構規劃與技術決策：先評估一個改動該不該做、會動到哪裡、風險多高。上面的案例都發生在這裡。",
       notes: [
         { scene: "poc", head: "知道什麼時候不該上線。", text: "三個平台各自長在不同的技術棧上。我規劃把後端整合成一套（微服務／gRPC，含 HMAC 簽章、狀態機、audit trail 的防竄改資料層），做到可 demo 的 POC。接著把「遷移」和「設計」分開評估，然後喊停：全面重寫對線上平台風險過高。沒有任何東西進正式環境。" },
@@ -136,6 +138,7 @@ export default {
       ],
       record: "完整紀錄",
       earlier: "在那之前",
+      oldest: "更早的工作（2011–2016）",
     },
     quote: "寫的人不驗自己。",
     oss: {
@@ -220,7 +223,7 @@ export default {
           eyebrow: "資深後端工程師",
           title: "張育誠",
           body: "我讓高併發的線上系統算得對、跑得快、改版上線穩得住，並用 AI agent 加快交付。",
-          tags: ["約 15 年後端開發", "即時、高併發的線上系統", "開源 go-masker：GitHub 130+ stars"],
+          tags: ["約 15 年後端開發", "8 個平台搬進容器，沒有 rollback", "開源 go-masker：GitHub 130+ stars"],
         },
         {
           id: "gate", label: "我能做什麼 · 1",
@@ -317,25 +320,20 @@ export default {
     },
   },
   pdfHighlights: {
-    Tyche: "3 個遊戲服務器專案（Lua/Skynet、Golang）。修復重複領獎 race condition、MongoDB 每日 270 萬筆資料效能優化。Redis key 重構（以 Hash 取代 SCAN）。Redis 竄改事件調查：敏感狀態改存 process 記憶體、Docker 隔離；處理 Skynet debug console 遭注入 Lua 程式碼事件。Docker/Harbor/Helm CI/CD Pipeline。負責多平台從裸機容器化遷移（Harbor／ECR 發版、cutover runbook、資料比對腳本）；導入團隊共用知識庫與 AI 協作規則。",
-    Terpro: "建立可複用遊戲機制框架，新遊戲開發週期縮短超過 50%。Kubernetes/Helm 部署。",
+    Tyche: "3 個後端服務專案（Lua/Skynet、Golang）。找出重複領取背後的 race condition：重複領取完全停止，背後的慢查詢從幾分鐘降到幾百毫秒（複合索引、每日預建，每日約 270 萬筆）。2026/06–11 將 8 個平台從裸機切換到 Docker 正式環境，各自在排定維護時段內完成，沒有 rollback（cutover runbook、資料比對腳本、Harbor／ECR 發版）。Redis 竄改事件：敏感狀態改存 process 記憶體，關上該竄改路徑；處理 Skynet debug console 遭注入 Lua 程式碼事件。導入團隊共用知識庫與 AI 協作規則。",
+    Terpro: "將各產品共用的機制封裝為可複用的 Golang 框架。設計並維護 Kubernetes 的 Helm Chart 部署。",
     WistronITS: "指導 2 名工程師上手。開發 OpenId、Product、Payment、Stock 服務與 Kafka Forwarder。Jenkins/Nexus CI 工具鏈。",
   },
-  about: "資深後端工程師，近 15 年軟體開發經驗，專精高併發分散式系統。我專注在解決問題——效能瓶頸、部署自動化、系統安全——而不是記住框架。實戰領域涵蓋即時遊戲平台（多服務器架構、多平台並行營運）、支付處理與企業 API。我的工作方式是 AI 增強：以 Claude Code 為主 session 負責規劃與拍板，依任務把檔案搜尋、實作、驗收分派給不同模型的 subagent（寫的人不驗自己），並用 harness 規則檔約束 AI 行為、用自建的 memory-mcp 延續跨 session 記憶。AI 會漏的——生產環境的可觀測性、安全加固、系統完整性——由我把關。",
+  about: "資深後端工程師，近 15 年軟體開發經驗，專精高併發分散式系統。我專注在解決問題——效能瓶頸、部署自動化、系統安全——而不是記住框架。實戰領域涵蓋線上遊戲平台（多服務器架構、多平台並行營運）、支付處理與企業 API。我的工作方式是 AI 增強：以 Claude Code 為主 session 負責規劃與拍板，依任務把檔案搜尋、實作、驗收分派給不同模型的 subagent（寫的人不驗自己），並用 harness 規則檔約束 AI 行為、用自建的 memory-mcp 延續跨 session 記憶。AI 會漏的——生產環境的可觀測性、安全加固、系統完整性——由我把關。",
   competencies: [
     {
-      title: "架構評估與系統現代化",
-      description: "規劃多平台遊戲後端的微服務／gRPC 整合方案，做到可 demo 的 POC（未導入正式環境），包含 HMAC 簽章＋狀態機＋audit trail 的防竄改資料層。評估後停止專案：全面重寫對線上平台風險過高。",
-      tech: "Golang, gRPC, Protobuf, Redis",
-    },
-    {
       title: "高併發後端架構",
-      description: "設計多服務器分散式系統（Gate/Lobby/Game），橫跨 10+ 個 repo 與多平台。建立可複用框架，將新遊戲開發週期縮短超過 50%。",
+      description: "設計多服務器分散式系統，橫跨 10+ 個 repo 與多平台，並將各產品共用的機制封裝為可複用框架。",
       tech: "Lua/Skynet, Golang, TCP/WebSocket, gRPC",
     },
     {
       title: "資料庫與快取優化",
-      description: "診斷每日 ~270 萬筆資料的全集合掃描問題並設計複合索引。重構 Redis key 架構，消除大量 SCAN 操作。",
+      description: "診斷每日 ~270 萬筆資料的全集合掃描問題並設計複合索引，查詢從幾分鐘降到幾百毫秒。重構 Redis key 架構，消除大量 SCAN 操作。",
       tech: "MongoDB, Redis, MySQL, PostgreSQL",
     },
     {
@@ -345,7 +343,12 @@ export default {
     },
     {
       title: "資安與資料完整性",
-      description: "調查 Redis 資料竄改事件，追蹤攻擊路徑並分析完整攻擊鏈。確認 secret 外露時應用層驗證會被繞過後，將受影響遊戲的敏感狀態改存 process 記憶體，並以 Docker 隔離環境。",
+      description: "調查 Redis 資料竄改事件，追蹤攻擊路徑並分析完整攻擊鏈。確認 secret 外露時應用層驗證會被繞過後，將受影響服務的敏感狀態改存 process 記憶體，關上這條竄改路徑，並以 Docker 隔離環境。",
+    },
+    {
+      title: "架構評估與系統現代化",
+      description: "規劃多平台後端的微服務／gRPC 整合方案，做到可 demo 的 POC（未導入正式環境），包含 HMAC 簽章＋狀態機＋audit trail 的防竄改資料層。評估後停止專案：全面重寫對線上平台風險過高。",
+      tech: "Golang, gRPC, Protobuf, Redis",
     },
   ],
   aiWorkflow: {
@@ -354,12 +357,12 @@ export default {
       "多模型 subagent 分工：輕量模型負責檔案搜尋與雜事、實作交給 worker、再由另一個獨立的 verifier 驗收——寫的人不驗自己",
       "架構優先工作流程：由我做架構決策（模組邊界、通訊協議、安全模型），再由 AI agent 實作——並補上 AI 遺漏的生產環境盲點，如 logging 覆蓋率與安全加固",
       "為 AI 建立工程護欄：以 harness 規則檔（CLAUDE.md / AGENTS.md）約束 AI 行為與專案規範；以自建的 memory-mcp 提供跨 session 記憶，讓偏好、踩過的坑與未完成的工作能延續到下一個 session",
-      "跨技術棧交付：近 15 年累積 Golang、Java、Lua、JavaScript 實戰經驗，搭配 AI 協作能快速在不同技術棧間切換交付",
     ],
   },
   profile: {
     name: "張育誠 (White)",
     position: "資深後端工程師",
+    location: "台灣台北",
     ...contact,
     programming,
     tools: {
@@ -372,7 +375,7 @@ export default {
     },
   },
   summary: [
-    "近 15 年軟體開發經歷，專精高併發分散式系統，橫跨遊戲、支付與企業 API 領域",
+    "近 15 年軟體開發經歷，專精高併發分散式系統，橫跨線上平台、支付與企業 API 領域",
     "具備 MongoDB 效能優化、Redis 架構設計實戰經驗，處理日均 ~270 萬筆資料規模",
     "熟悉 Kubernetes、Docker、GitLab CI/CD 等 DevOps 工具，具雲端與本地混合部署經驗",
     "AI 增強開發實踐者——以 Claude Code 搭配多模型 subagent 分工（實作與驗收分離），並自建 memory-mcp 提供 AI agent 跨 session 記憶",
@@ -395,20 +398,21 @@ export default {
         ],
         "容器化遷移（2026/06–2026/11）": [
           "將多個遊戲平台的遊戲服務與後台從裸機遷移至 Docker 容器（Docker Compose、healthcheck、環境變數注入設定）",
+          "將 8 個平台切換到正式環境，每一個都在排定的維護時段內完成，沒有 rollback",
           "image 推送至 Harbor／AWS ECR，以 git tag 觸發 GitLab tag pipeline 發版；修正 CI 規則缺漏導致 tag pipeline 不觸發的問題",
           "撰寫上線 cutover runbook，從停寫、資料同步到開放流量分步驟執行，每步定義完成判準",
           "開發新舊環境 MySQL／Redis／MongoDB 資料比對與設定驗證腳本；修正工具預設只預覽，需明確指定才寫入，並先備份原值",
           "將正式環境設定撈回與 git 逐 key 做語意比對，找出 git 與線上不一致的設定，避免照 git 上線造成設定回退",
         ],
         "活動領獎 Bug 排查與效能優化": [
-          "排查玩家重複領取活動獎勵的財損 bug，定位為併發競態（多請求同時通過檢查），設計 Redis 標記機制防止重複發放",
-          "診斷全集合掃描問題（每日約 270 萬筆資料），設計複合索引，實作 Lua Server 排程自動預建每日索引，並推廣到其他大型 collection",
+          "排查玩家重複領取活動獎勵的財損 bug，定位為併發競態（多請求同時通過檢查），設計 Redis 標記機制防止重複發放；重複領取完全停止",
+          "診斷全集合掃描問題（每日約 270 萬筆資料），設計複合索引，實作 Lua Server 排程自動預建每日索引，並推廣到其他大型 collection；查詢從幾分鐘降到幾百毫秒",
         ],
         "Redis 架構優化": [
           "將 key 結構改為 Hash（rid 作為 field），避免大量 SCAN 操作，提升查詢效率",
         ],
         "資安強化": [
-          "調查 Redis 資料竄改事件，追蹤完整攻擊鏈（遊戲狀態偽造 + 交易紀錄竄改）；確認 secret 外露時應用層驗證會被繞過後，將受影響遊戲的敏感狀態改存 process 記憶體，並以 Docker 隔離環境",
+          "調查 Redis 資料竄改事件，追蹤完整攻擊鏈（遊戲狀態偽造 + 交易紀錄竄改）；確認 secret 外露時應用層驗證會被繞過後，將受影響遊戲的敏感狀態改存 process 記憶體，關上這條竄改路徑，並以 Docker 隔離環境",
           "設計 HMAC 簽章＋狀態機＋audit trail 的防竄改架構，做到可 demo 的 POC（未導入正式環境）",
           "處理 Skynet debug console 遭注入 Lua 程式碼的事件：先建立監控、保留證據，再重啟受影響服務清除記憶體中的注入程式碼",
         ],
@@ -439,7 +443,6 @@ export default {
       description: {
         "遊戲機制共用框架 (Golang)": [
           "將共用遊戲機制封裝為可複用框架",
-          "新遊戲開發週期縮短超過 50%",
         ],
         "Kubernetes 部署": [
           "設計並維護 Helm Chart 部署腳本",
@@ -510,6 +513,15 @@ export default {
   ],
   project: [
     {
+      id: "go-masker",
+      name: "go-masker — Go 敏感資料遮罩函式庫（開源，GitHub 130+ stars）",
+      start: "2019/04",
+      end: "現在",
+      description: [
+        "開源 Go 函式庫，以 struct tag 遮罩 log 與 API 輸出中的敏感欄位（姓名、email、電話、身分證、卡號）（github.com/ggwhite/go-masker，GitHub 130+ stars）",
+      ],
+    },
+    {
       id: "memory-mcp",
       name: "memory-mcp — AI coding agent 跨 session 記憶（開源，個人專案）",
       start: "2026/06",
@@ -542,16 +554,6 @@ export default {
       ],
     },
     {
-      id: "go-masker",
-      name: "go-masker — Go 敏感資料遮罩函式庫（開源，個人專案）",
-      start: "2019/04",
-      end: "現在",
-      pdf: false,
-      description: [
-        "開源 Go 函式庫，以 struct tag 遮罩 log 與 API 輸出中的敏感欄位（姓名、email、電話、身分證、卡號）（github.com/ggwhite/go-masker，GitHub 130+ stars）",
-      ],
-    },
-    {
       id: "PGS",
       name: "PGS 遊戲服務器（獨立開發）",
       start: "2022/12",
@@ -575,6 +577,7 @@ export default {
     },
     {
       id: "CarePro",
+      pdf: false,
       name: "沐欣照護後台管理系統（5 人）",
       start: "2013/11",
       end: "2015/03",

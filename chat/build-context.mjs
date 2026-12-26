@@ -48,10 +48,6 @@ function pick(d) {
 const NEUTRAL = [
   ['players could claim rewards multiple times', 'users could claim a grant multiple times'],
   ['Reward Claim Bug', 'Grant Claim Bug'],
-  [' (Gate/Lobby/Game)', ''],
-  ['（Gate/Lobby/Game）', ''],
-  ['real-time gaming platforms', 'real-time online platforms'],
-  ['across gaming, payment', 'across online services, payment'],
   ['排查玩家重複領取活動獎勵', '排查使用者重複領取活動發放'],
   ['活動領獎', '活動領取'],
   [/\bplayers\b/g, 'users'], [/\bplayer\b/g, 'user'],

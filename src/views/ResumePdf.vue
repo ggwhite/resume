@@ -1,16 +1,17 @@
 <!--
-  One-page PDF layout (routes /#/pdf and /#/pdf/zh-tw), printed by scripts/generate-pdf.py.
+  One-page PDF layout (routes /pdf and /pdf/zh-tw, dev server only), printed by scripts/generate-pdf.py.
   Built for machine reading (ATS / job sites): a single column in DOM order, plain
   text nodes, system fonts, no letter-spacing, no kerning tricks, no canvas.
 -->
 <template>
   <div class="pdf" :class="'pdf-' + locale">
     <header class="top">
-      <img :src="profile.photo" alt="" />
+      <img :src="photo" alt="" />
       <div class="who">
         <h1>{{ profile.name }}</h1>
         <p class="pos">{{ profile.position }}</p>
-        <p class="reach">{{ profile.email }} | {{ profile.phone }} | github.com/ggwhite | linkedin.com/in/white-chang</p>
+        <p class="reach">{{ profile.location }} | <a :href="'mailto:' + profile.email">{{ profile.email }}</a> | {{ phone }}</p>
+        <p class="reach"><a :href="SITE">ggwhite.github.io/resume</a> | <a :href="profile.github">github.com/ggwhite</a> | <a :href="profile.linkedin">linkedin.com/in/white-chang</a></p>
       </div>
     </header>
 
@@ -56,6 +57,10 @@
 import { computed } from 'vue'
 import en from '@/data/en'
 import zhTw from '@/data/zh-tw'
+import { phone } from '@/data/shared'
+import photo from '@/assets/photo.jpg' // JPEG: Chromium puts it in the PDF as it is, WebP gets unpacked
+
+const SITE = 'https://ggwhite.github.io/resume/'
 
 const props = defineProps({ locale: { type: String, default: 'en' } })
 const data = computed(() => (props.locale === 'zh-tw' ? zhTw : en))
@@ -74,7 +79,7 @@ html.is-pdf, html.is-pdf body { margin: 0; background: #fff; }
 @page { size: A4; margin: 7mm 10mm; }
 .pdf {
   width: 190mm; margin: 0 auto; color: #1b1b22;
-  font: 400 8.2pt/1.33 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font: 400 8.2pt/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-kerning: none; font-variant-ligatures: none; letter-spacing: 0; text-rendering: optimizeSpeed;
   hyphens: manual; text-align: left;
 }
@@ -87,6 +92,7 @@ html.is-pdf, html.is-pdf body { margin: 0; background: #fff; }
 .pdf h1 { font-size: 19pt; line-height: 1.1; font-weight: 700; }
 .pdf .pos { font-size: 11pt; font-weight: 500; color: #4b3fd6; }
 .pdf .reach { color: #44444f; margin-top: 0.6mm; }
+.pdf a { color: inherit; text-decoration: none; }
 .pdf .about { margin-top: 2.2mm; }
 .pdf section { margin-top: 2.3mm; }
 .pdf h2 { font-size: 10pt; font-weight: 700; color: #4b3fd6; border-bottom: 0.5pt solid #c9c9d6; padding-bottom: 0.5mm; margin-bottom: 1.2mm; }

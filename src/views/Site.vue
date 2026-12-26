@@ -32,12 +32,13 @@
       <section class="hero" data-stage-root data-scene="words">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <h1 class="name" :aria-label="s.hero.nameLines.join(' ')">
+            <h1 class="name">
+              <span class="sr">{{ s.hero.nameLines.join(' ') }}&nbsp;</span>
               <span v-for="(line, li) in nameChars" :key="li" class="name-line" :class="{ outline: li === 1 }" aria-hidden="true">
-                <span v-for="(c, ci) in line" :key="ci" class="ch" :style="{ '--i': li * 5 + ci }">{{ c }}</span>
+                <span v-for="(c, ci) in line" :key="ci" class="ch" :data-c="c" :style="{ '--i': li * 5 + ci }"></span>
               </span>
             </h1>
-            <p class="hero-role"><strong>{{ profile.position }}</strong><span class="alt-name">{{ s.hero.altName }}</span><span class="stack">{{ s.hero.stack }}</span></p>
+            <p class="hero-role"><strong>{{ profile.position }}</strong><span class="alt-name">{{ s.hero.altName }}</span><span class="stack">{{ s.hero.stack }}</span><span class="place">{{ profile.location }}</span></p>
             <p class="lede">{{ s.hero.value }}</p>
             <ul class="chips"><li v-for="c in s.hero.chips" :key="c">{{ c }}</li></ul>
             <div class="cta">
@@ -50,7 +51,7 @@
           <div class="hero-side">
             <figure class="portrait" ref="portraitWrap" @pointermove="tilt" @pointerleave="untilt">
               <div class="portrait-card" :class="{ live: portraitLive }">
-                <img :src="profile.photo" :alt="s.hero.photoAlt" width="880" height="1100" />
+                <img :src="profile.photo" :alt="s.hero.photoAlt" width="560" height="700" />
                 <canvas ref="portraitEl" aria-hidden="true"></canvas>
               </div>
             </figure>
@@ -132,19 +133,22 @@
                 </div>
               </article>
               <h3 class="mini-head before rv">{{ s.work.earlier }}</h3>
-              <article v-for="job in earlier" :key="job.id" class="job rv">
-                <header class="job-head">
-                  <p class="job-date">{{ job.start }} — {{ job.end }}</p>
-                  <h3>{{ job.company }}</h3>
-                  <p class="job-pos">{{ job.position }}</p>
-                </header>
-                <div class="job-body">
-                  <section v-for="(items, title) in job.description" :key="title">
-                    <h4>{{ title }}</h4>
-                    <ul v-if="Array.isArray(items)"><li v-for="it in items" :key="it">{{ it }}</li></ul>
-                  </section>
-                </div>
-              </article>
+              <component :is="g.fold ? 'details' : 'div'" v-for="g in earlier" :key="g.fold" :class="{ record: g.fold }">
+                <summary v-if="g.fold"><span>{{ s.work.oldest }}</span><i aria-hidden="true"></i></summary>
+                <article v-for="job in g.jobs" :key="job.id" class="job rv">
+                  <header class="job-head">
+                    <p class="job-date">{{ job.start }} — {{ job.end }}</p>
+                    <h3>{{ job.company }}</h3>
+                    <p class="job-pos">{{ job.position }}</p>
+                  </header>
+                  <div class="job-body">
+                    <section v-for="(items, title) in job.description" :key="title">
+                      <h4>{{ title }}</h4>
+                      <ul v-if="Array.isArray(items)"><li v-for="it in items" :key="it">{{ it }}</li></ul>
+                    </section>
+                  </div>
+                </article>
+              </component>
             </div>
             <div class="stage-col"><div class="stage-slot" aria-hidden="true"></div></div>
           </div>
@@ -253,7 +257,7 @@
           <h2 class="rv">{{ s.contact.title }}</h2>
           <a class="mail rv" :href="'mailto:' + profile.email">{{ profile.email }}</a>
           <ul class="contact-list rv">
-            <li><a :href="'tel:' + profile.phone.replace(/\s/g, '')">{{ profile.phone }}</a></li>
+            <li>{{ profile.location }}</li>
             <li><a :href="profile.github" target="_blank" rel="noopener">github.com/ggwhite</a></li>
             <li><a :href="profile.linkedin" target="_blank" rel="noopener">linkedin.com/in/white-chang</a></li>
             <li><a :href="data.pdf" target="_blank" rel="noopener">{{ data.labels.download }}</a></li>
@@ -297,7 +301,11 @@ const nameChars = computed(() => s.value.hero.nameLines.map((l) => Array.from(l)
 // headline → words (Latin) or characters (CJK) for the staggered reveal
 const split = (t) => (/[一-鿿]/.test(t) ? Array.from(t) : t.split(' ').map((w, i, a) => (i < a.length - 1 ? w + ' ' : w)))
 const tyche = computed(() => data.value.experience[0])
-const earlier = computed(() => data.value.experience.slice(1))
+// jobs that started before 2016 are folded, so the page stays short; their text is still in the HTML
+const earlier = computed(() => {
+  const jobs = data.value.experience.slice(1), old = (j) => +j.start.match(/\d{4}/)[0] < 2016
+  return [{ fold: false, jobs: jobs.filter((j) => !old(j)) }, { fold: true, jobs: jobs.filter(old) }]
+})
 const ossProjects = computed(() => data.value.project.filter((p) => repos[p.id]).map((p) => ({ ...p, title: p.name.split(' — ')[0], repo: repos[p.id] })))
 const FLAGSHIPS = ['memory-mcp', 'jarvis', 'go-masker']
 const flagships = computed(() => FLAGSHIPS.map((id) => ossProjects.value.find((p) => p.id === id)))
@@ -318,7 +326,7 @@ const sceneTexts = computed(() => {
 
 const fieldEl = ref(null), labelEl = ref(null), barEl = ref(null), portraitEl = ref(null), portraitWrap = ref(null), bandEl = ref(null)
 const gl = ref(true), portraitLive = ref(false), scrolled = ref(false), active = ref('')
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+let reduced = false // read on mount: this component is also rendered on the server (scripts/prerender.mjs)
 let field = null, disposePortrait = null, io = null, spy = null, stepIo = null, alive = true
 
 function go(id) {
@@ -352,16 +360,6 @@ function untilt() {
   portraitWrap.value.style.setProperty('--rx', '0deg')
   portraitWrap.value.style.setProperty('--ry', '0deg')
 }
-function countUp(el) {
-  if (reduced) return
-  const b = el.querySelector('b'), to = +el.dataset.count, dec = +el.dataset.dec, t0 = performance.now()
-  const step = (now) => {
-    const k = Math.min(1, (now - t0) / 1400)
-    b.textContent = (to * (1 - Math.pow(1 - k, 4))).toFixed(dec)
-    if (k < 1 && alive) requestAnimationFrame(step)
-  }
-  requestAnimationFrame(step)
-}
 function hasWebGL() {
   try {
     const c = document.createElement('canvas')
@@ -370,6 +368,7 @@ function hasWebGL() {
 }
 
 onMounted(async () => {
+  reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
   if (tour.value) return // the tour is only the flight: no sections to observe, no three.js
@@ -378,8 +377,6 @@ onMounted(async () => {
     for (const e of entries) {
       if (!e.isIntersecting) continue
       e.target.classList.add('in')
-      const n = e.target.querySelector('.stat-num')
-      if (n) countUp(n)
       io.unobserve(e.target)
     }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 })

@@ -72,7 +72,7 @@ import mp4 from '@/assets/oss/jarvis-tour.mp4'
 
 const props = defineProps({ kind: String, t: Object })
 const root = ref(null)
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+let reduced = false // read on mount: the first render must match the prerendered HTML
 let timer = 0, io = null, visible = false, alive = true
 const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(() => alive && visible && fn(), ms) }
 
@@ -96,7 +96,7 @@ const wins = [
 const lines = wins.flat()
 lines.forEach((l, i) => { l.n = i })
 const split = wins[0].length - 1
-const shownN = ref(reduced ? lines.length : -1), chars = ref(0), typing = ref(false)
+const shownN = ref(-1), chars = ref(0), typing = ref(false)
 let typed = false
 const head = (l) => (l.n === shownN.value && l.c === 'cmd' ? l.text.slice(0, chars.value) : l.text)
 function type() { // plays once: commands are typed, their output lands whole
@@ -132,8 +132,8 @@ const fields = [
   { name: 'Password', tag: 'password', raw: 'secret', out: '**************' },
   { name: 'Mobile', tag: 'mobile', raw: '0987654321', out: '0987***321' },
 ]
-const masked = ref(reduced)
-const cells = ref(fields.map((f) => (reduced ? f.out : f.raw)))
+const masked = ref(false)
+const cells = ref(fields.map((f) => f.raw))
 let userSet = false
 function toggleMask(byUser) {
   if (byUser) { userSet = true; clearTimeout(timer) } // a click wins over the pending auto-toggle
@@ -152,7 +152,7 @@ function toggleMask(byUser) {
 
 // ── 4x roles (names from the README) ──
 const roles = ['Designer', 'Coder', 'Reviewer', 'Tester', 'Accept']
-const role = ref(reduced ? 5 : -1), fail = ref(false)
+const role = ref(-1), fail = ref(false)
 let failed = false
 function loop() {
   if (role.value === 2 && !failed) { failed = true; fail.value = true; return later(() => { fail.value = false; role.value = 1; loop() }, 1500) }
@@ -171,6 +171,13 @@ function begin() {
 }
 
 onMounted(() => {
+  reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduced) { // end states, nothing moves
+    shownN.value = lines.length
+    masked.value = true
+    cells.value = fields.map((f) => f.out)
+    role.value = 5
+  }
   io = new IntersectionObserver(([e]) => {
     const was = visible
     visible = e.isIntersecting

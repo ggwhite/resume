@@ -3,7 +3,7 @@
 
     npm run pdf
 
-Starts its own Vite dev server, prints /#/pdf and /#/pdf/zh-tw with Chromium
+Starts its own Vite dev server, prints /pdf and /pdf/zh-tw with Chromium
 (Playwright), writes public/WhiteChang-Resume.{en,zh-tw}.pdf and mirrors them to
 docs/. Fails if a PDF is not exactly one page, or (macOS, via PDFKit and
 scripts/pdf-text.swift) if the extracted text differs from the page text, is out
@@ -24,8 +24,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCALES = {
-    "en": {"route": "/#/pdf", "filename": "WhiteChang-Resume.en.pdf"},
-    "zh-tw": {"route": "/#/pdf/zh-tw", "filename": "WhiteChang-Resume.zh-tw.pdf"},
+    "en": {"route": "/pdf", "filename": "WhiteChang-Resume.en.pdf"},
+    "zh-tw": {"route": "/pdf/zh-tw", "filename": "WhiteChang-Resume.zh-tw.pdf"},
 }
 
 

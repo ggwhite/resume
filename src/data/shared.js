@@ -1,12 +1,14 @@
-import Photo from '@/assets/portrait.jpg'
+import Photo from '@/assets/portrait.webp'
 
 export const contact = {
   email: "ggw.chang@gmail.com",
-  phone: "+886 928827611",
   github: "https://github.com/ggwhite",
   linkedin: "https://linkedin.com/in/white-chang",
   photo: Photo,
 }
+
+// Printed on the PDF only (views/ResumePdf.vue, a dev-only route): it is not in the website's HTML or JS.
+export const phone = "+886 928827611"
 
 export const programming = {
   "Golang": ["Gin", "Dig", "Cobra", "Viper", "gRPC"],
