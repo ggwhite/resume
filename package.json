@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.js --outDir node_modules/.prerender && node scripts/prerender.mjs",
+    "test:scenes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-scenes.mjs",
     "og": "python3 scripts/generate-og.py",
     "preview": "vite preview",
     "pdf": "python3 scripts/generate-pdf.py"

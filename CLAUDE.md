@@ -18,6 +18,7 @@ npm run build    # 打包輸出至 docs/，並預先產生每條路由的靜態�
 npm run preview  # 預覽 production build
 npm run pdf      # 重新產生兩份 PDF（自己啟動 dev server，寫入 public/ 並複製到 docs/）
 npm run og       # 重新產生連結預覽圖 public/og.{en,zh-tw}.png（文字與 site.hero 同步）
+npm run test:scenes # 檢查每個場景的封包都走完全程（改 src/gl/scenes.js 後一律跑）
 ```
 
 ## PDF 產生
@@ -38,6 +39,7 @@ npm run og       # 重新產生連結預覽圖 public/og.{en,zh-tw}.png（文字
 
 GitHub Pages 從 `master` branch 的 `/docs` 資料夾提供服務。Production base path: `/resume/`
 `public/portfolio/` 會原樣複製到 `docs/portfolio/`，路徑不可變動。
+`public/google0dbb6642faacdb3a.html` 是 Google Search Console 的擁有權驗證檔，NEVER 移除。
 
 ## 目錄結構
 ```
@@ -74,6 +76,7 @@ scripts/
 - 文字段落（`.step`）或區塊加 `data-scene="<key>"`；引擎取「閱讀線以上最後一個」當作目前場景，畫進最近的 `[data-stage-root]` 裡的 `.stage-slot`。
 - 場景定義在 `gl/scenes.js`（節點、連線、`play(a, t)` 腳本）；標籤與字幕文字在兩個語言檔的 `site.scenes.<key>`。
 - 場景一律要「演出那一段寫的事」：標籤用畫面上那段文字裡的名詞，腳本只表現來源裡有的事實（例：POC 停在 POC、Redis 事件的結果是「敏感狀態改存 process 記憶體＋Docker 隔離」）。NEVER 放純裝飾、沒有意義的形狀。
+- 重複的封包一律用 `scenes.js` 的 `stream()`（只發射走得完的封包），NEVER 直接用 `% 1` 循環，否則換段時封包會在半路消失；故意停在半路的寫進該場景的 `holds`。
 - 新增故事：`scenes.js` 加場景 → 兩個語言檔加 `site.scenes.<key>` → `Site.vue`（或資料的 steps／chapters）加一段 `data-scene`。
 - 目前場景：words（hero，粒子逐一拼出 `site.hero.words` 的技術名稱）、race＋index（強項 1 的故事）、tamper／inject／migrate（強項 2）、delegate＋guard（強項 3）、timeline／poc／hash（經歷）、handshake（聯絡）、dust（無圖）。
 - 故事場景的腳本順序一律跟文字一樣：先演「原本的情況」，再演「出了什麼事」，最後演「怎麼解／結果」；字幕（`caps`）逐段對應。

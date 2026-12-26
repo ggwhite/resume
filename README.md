@@ -15,6 +15,7 @@ npm run build    # production build into docs/, one prerendered page per route (
 npm run preview  # serve the production build locally
 npm run pdf      # regenerate both PDFs (see below)
 npm run og       # regenerate the link-preview images public/og.{en,zh-tw}.png
+npm run test:scenes # check that every packet in the story scenes finishes its path
 ```
 
 ## How it is built

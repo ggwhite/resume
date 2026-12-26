@@ -18,6 +18,18 @@ const circ = (id, x, y, r, o = {}) => ({ id, x, y, w: r * 2, h: r * 2, r, kind: 
 const note = (id, x, y) => ({ id, x, y, w: 0, h: 0, kind: 'note' })
 const seg = (t, a, b) => (t - a) / (b - a)
 const clamp = (v) => Math.min(1, Math.max(0, v))
+// repeated packets inside the window t0..t1: one leaves every `gap` seconds and travels for `trip`.
+// Only trips that can finish in the window are started, so no packet is cut off halfway
+// (scripts/check-scenes.mjs checks this for every scene)
+const stream = (t, t0, t1, trip, gap, draw) => {
+  for (let s = t0; s + trip <= t1 + 1e-6; s += gap) if (t >= s && t <= s + trip) draw((t - s) / trip)
+}
+// a packet waiting inside a box: enters left, sweeps back and forth, leaves right (q = 0..1 of the wait)
+const waiting = (a, id, q, sweeps, tone, size) => {
+  if (!(q >= 0 && q <= 1)) return
+  const n = a.pos(id), k = (q * sweeps) % 2, x = q === 1 ? 1 : k < 1 ? k : 2 - k // sweeps is odd: ends on the right
+  a.dot(n[0] - 0.6 + x * 1.2, n[1] - 0.22 * Math.min(1, q * 6, (1 - q) * 6), tone, size) // dips below the label
+}
 
 export const SCENES = {
   dust: { nodes: [], edges: [], dur: 1, play() {} },
@@ -38,7 +50,7 @@ export const SCENES = {
     play(a, t) {
       const flow = (u, tone, wait) => { // one request: req → c1 → (waits in c2) → grant
         a.pkt('req', 'c1', seg(u, 0, 0.7), tone, 1.5); a.pkt('c1', 'c2', seg(u, 0.7, 1.4), tone, 1.5)
-        if (u > 1.4 && u < 1.4 + wait) { const p = a.pos('c2'); a.dot(p[0] - 0.3 + ((u * 1.7) % 1) * 0.6, p[1] - 0.22, tone || 'hot', 1.1) }
+        waiting(a, 'c2', seg(u, 1.4, 1.4 + wait), wait > 2 ? 3 : 1, tone || 'hot', 1.1)
         a.pkt('c2', 'grant', seg(u, 1.4 + wait, 2.1 + wait), tone, 1.5)
       }
       if (t < 4) { // situation: the normal flow
@@ -57,7 +69,7 @@ export const SCENES = {
         a.pkt('req', 'c1', seg(u, 0.2, 0.9), null, 1.5)
         a.pkt('c1', 'mark', seg(u, 0.9, 1.4), 'ok', 1.2); a.node('mark', { tone: u > 1.4 ? 'ok' : null })
         a.pkt('c1', 'c2', seg(u, 1.0, 1.7), 'ok', 1.5)
-        if (u > 1.7 && u < 3.6) { a.node('c2', { tone: 'hot' }); const p = a.pos('c2'); a.dot(p[0] - 0.3 + ((u * 1.7) % 1) * 0.6, p[1] - 0.22, 'ok', 1.1) }
+        if (u > 1.7 && u < 3.6) { a.node('c2', { tone: 'hot' }); waiting(a, 'c2', seg(u, 1.7, 3.6), 3, 'ok', 1.1) }
         a.pkt('req', 'c1', seg(u, 1.6, 2.3), null, 1.5); a.pkt('c1', 'req', seg(u, 2.3, 3.1), 'bad', 1.5) // second request: rejected
         a.pkt('c2', 'grant', seg(u, 3.6, 4.3), 'ok', 1.5)
         if (u > 4.3) a.node('grant', { tone: 'ok', sub: '× 1' })
@@ -78,7 +90,7 @@ export const SCENES = {
         a.cap(t < 1.6 ? 0 : 1)
         a.node('idx', { alpha: 0 }); a.node('sched', { alpha: 0 }); a.edge('query', 'idx', 0); a.edge('idx', 'coll', 0); a.edge('sched', 'idx', 0)
         if (t > 1.6) {
-          a.pkt('query', 'coll', ((t - 1.6) * 0.8) % 1, 'bad')
+          stream(t, 1.6, 6.5, 1.2, 1.225, (p) => a.pkt('query', 'coll', p, 'bad'))
           const f = clamp(seg(t, 2, 6.2)) * 10, cur = Math.min(9, Math.floor(f))
           for (let i = 0; i <= cur; i++) {
             const [x1, x2, y] = a.row('coll', i)
@@ -93,7 +105,7 @@ export const SCENES = {
         a.node('idx', { alpha: t > 8.1 ? 1 : 0.12, tone: t > 8.1 ? 'ok' : null })
       } else { // outcome: queries go through the index
         a.cap(3); a.node('idx', { tone: 'ok' }); a.node('sched', { alpha: 0.5 }); a.edge('query', 'coll', 0.08); a.node('coll', { alpha: 0.6 })
-        const u = (((t - 10) % 1.8) / 1.8) * 2.4
+        const u = (((t - 10) % 2) / 2) * 2.4
         a.pkt('query', 'idx', u, 'ok'); a.pkt('idx', 'coll', u - 1, 'ok')
         if (u > 1.9) for (const i of [3, 6]) { const [x1, x2, y] = a.row('coll', i); a.dot(x1 + (x2 - x1) * 0.4, y, 'ok', 2) }
       }
@@ -119,7 +131,7 @@ export const SCENES = {
       } else if (t < 10.5) { // problem: direct edits pass validation
         const u2 = t - 4
         a.cap(1); a.node('atk', { tone: 'bad' }); a.node('docker', { alpha: 0 }); a.node('mem', { alpha: 0 }); a.edge('redis', 'mem', 0)
-        const u = ((u2 % 3.2) / 3.2) * 3.4
+        const u = ((u2 % 3.25) / 3.25) * 3.4
         a.pkt('atk', 'redis', u, 'bad', 1.5); a.pkt('redis', 'val', u - 1, 'bad', 1.5); a.pkt('val', 'svc', u - 2, 'bad', 1.5)
         if (u2 > 1) a.node('redis', { tone: 'bad' })
         a.node('val', { tone: u2 > 2 ? 'bad' : 'hot' })
@@ -130,7 +142,7 @@ export const SCENES = {
         a.pkt('redis', 'mem', seg(t2, 0.2, 1.5), 'hot', 2)
         a.node('redis', { alpha: 0.4 }); a.node('val', { alpha: 0.2 }); a.edge('redis', 'val', 0.1); a.edge('val', 'svc', 0.1)
         a.edge('redis', 'mem', t2 < 1.6 ? 1 : 0.12)
-        a.pkt('atk', 'redis', (t2 % 2.2) / 2.2, 'bad', 1.2)
+        stream(t2, 0, 6.5, 2.1, 2.15, (p) => a.pkt('atk', 'redis', p, 'bad', 1.2))
       }
     },
   },
@@ -147,7 +159,7 @@ export const SCENES = {
     play(a, t) {
       const step = t < 3.6 ? -1 : t < 6.2 ? 0 : t < 10.6 ? 1 : 2
       a.cap(step + 1)
-      const traffic = (x0, tone) => { for (let k = 0; k < 3; k++) { const u = (t * 0.7 + k / 3) % 1; a.dot(x0 - 0.55 + k * 0.55, 2.35 - u * 0.75, tone, 1.2) } }
+      const traffic = (x0, tone, t0, t1) => { for (let k = 0; k < 3; k++) stream(t, t0 + k * 0.45, t1, 1.3, 1.35, (p) => a.dot(x0 - 0.55 + k * 0.55, 2.35 - p * 0.75, tone, 1.2)) }
       a.node('f', step < 0 ? { alpha: 0.3 } : { tone: step > 0 ? 'ok' : 'hot' })
       a.node('sy', step === 1 ? { tone: 'hot' } : step > 1 ? { tone: 'ok' } : { alpha: 0.3 })
       a.node('op', step === 2 ? { tone: t > 13 ? 'ok' : 'hot' } : { alpha: 0.3 })
@@ -155,10 +167,10 @@ export const SCENES = {
       a.node('neu', { alpha: step < 0 ? 0.15 : 1, tone: step === 2 ? 'ok' : null })
       for (const c of ['c1', 'c2']) a.node(c, { alpha: 0.06 + v * 0.94, tone: step === 2 ? 'ok' : null })
       a.edge('s1', 'c1', step === 1 ? 1 : 0.12); a.edge('s2', 'c2', step === 1 ? 1 : 0.12)
-      if (step < 0) { traffic(-1.75, 'ok'); a.node('s1', { tone: 'ok' }); a.node('s2', { tone: 'ok' }) }
+      if (step < 0) { traffic(-1.75, 'ok', 0, 3.6); a.node('s1', { tone: 'ok' }); a.node('s2', { tone: 'ok' }) }
       if (step === 0) a.node('old', { tone: 'hot' })
-      if (step === 1) for (let k = 0; k < 3; k++) { a.pkt('s1', 'c1', ((t - 6.2) * 0.6 + k / 3) % 1, 'hot'); a.pkt('s2', 'c2', ((t - 6.2) * 0.6 + k / 3 + 0.17) % 1, 'hot') }
-      if (step === 2) { for (const o of ['old', 's1', 's2']) a.node(o, { alpha: 0.25 }); traffic(1.75, 'ok') }
+      if (step === 1) { stream(t, 6.2, 10.6, 1.6, 0.55, (p) => a.pkt('s1', 'c1', p, 'hot')); stream(t, 6.45, 10.6, 1.6, 0.55, (p) => a.pkt('s2', 'c2', p, 'hot')) }
+      if (step === 2) { for (const o of ['old', 's1', 's2']) a.node(o, { alpha: 0.25 }); traffic(1.75, 'ok', 10.6, 15) }
     },
   },
 
@@ -170,6 +182,7 @@ export const SCENES = {
       box('poc', 0.2, 0.1, 1.8, 1.5, { dashed: true }), box('live', 2.2, 0.1, 1.0, 0.9),
     ],
     edges: [['a', 'poc'], ['b', 'poc'], ['c', 'poc'], ['poc', 'live']],
+    holds: ['poc→live'], // stops halfway on purpose: the POC never reached production
     dur: 15, still: 14,
     play(a, t) {
       const src = ['a', 'b', 'c']
@@ -178,7 +191,7 @@ export const SCENES = {
         src.forEach((s, k) => { a.edge(s, 'poc', 0); a.node(s, { tone: Math.floor(t / 1.2) % 3 === k ? 'hot' : null }) })
       } else if (t < 9) { // what I built: one backend, to a working POC
         a.cap(1)
-        src.forEach((s, k) => a.pkt(s, 'poc', ((t - 3.6) * 0.55 + k / 3) % 1))
+        src.forEach((s, k) => stream(t, 3.7 + k * 0.6, 9, 1.6, 1.8, (p) => a.pkt(s, 'poc', p)))
         a.node('poc', { tone: 'hot', alpha: clamp(seg(t, 3.6, 4.6)) }); a.edge('poc', 'live', 0.3); a.node('live', { alpha: 0.6 })
       } else if (t < 10.6) {
         a.cap(1); a.node('poc', { tone: 'hot' })
@@ -212,7 +225,7 @@ export const SCENES = {
       } else {
         a.cap(1); a.node('hash', { tone: 'ok' }); a.node('keys', { alpha: 0.3 })
         for (let i = 0; i < 8; i++) a.node('k' + i, { alpha: 0.12 })
-        const u = ((t - 5.2) % 1.6) / 1.6
+        const u = (((t - 5.2) / 5.3) * 3) % 1 // three whole queries before the scene starts over
         a.pkt('q', 'hash', u * 1.5, 'ok', 1.5)
         if (u > 0.6) { const [x1, x2, y] = a.row('hash', 3); a.dot(x1, y, 'ok', 1.6); a.dot((x1 + x2) / 2, y, 'ok', 1.6); a.dot(x2, y, 'ok', 1.6) }
       }
@@ -226,6 +239,7 @@ export const SCENES = {
     dur: 11.5, still: 10.5,
     play(a, t) {
       a.node('atk', { tone: 'bad' })
+      stream(t, 4.8, 11.5, 1.6, 1.68, (p) => a.pkt('svc', 'mon', p, 'ok', 0.7)) // monitoring keeps reporting, restart or not
       if (t < 3.6) {
         a.cap(0); a.node('mon', { alpha: 0.25 }); a.node('ev', { alpha: 0.25 }); a.edge('svc', 'mon', 0.15); a.edge('svc', 'ev', 0.15)
         a.pkt('atk', 'con', seg(t, 0.3, 1.3), 'bad', 1.6); a.pkt('con', 'svc', seg(t, 1.3, 2.3), 'bad', 1.6)
@@ -235,11 +249,9 @@ export const SCENES = {
         a.cap(1); a.node('con', { tone: 'bad', alpha: 0.6 }); a.node('svc', { tone: 'bad' })
         a.pkt('svc', 'mon', seg(t, 3.7, 4.7), 'hot', 1.5); a.node('mon', t > 4.7 ? { tone: 'ok' } : { alpha: 0.25 })
         a.pkt('svc', 'ev', seg(t, 4.9, 5.9), 'hot', 1.5); a.node('ev', t > 5.9 ? { tone: 'ok' } : { alpha: 0.25 })
-        if (t > 4.7) a.pkt('svc', 'mon', (t * 0.6) % 1, 'ok', 0.7)
       } else {
         a.cap(2); a.node('mon', { tone: 'ok' }); a.node('ev', { tone: 'ok' }); a.node('con', { alpha: 0.35 }); a.edge('atk', 'con', 0.15); a.edge('con', 'svc', 0.15)
         a.node('svc', t < 8.4 ? { alpha: 0.04 + Math.abs(Math.sin(t * 9)) * 0.1 } : { tone: 'ok' })
-        a.pkt('svc', 'mon', (t * 0.6) % 1, 'ok', 0.7)
       }
     },
   },
@@ -270,7 +282,7 @@ export const SCENES = {
         a.node('light', { tone: t > 1.2 ? 'ok' : null }); a.node('worker', { alpha: 0.4 }); a.node('ver', { alpha: 0.4 })
       } else if (t < 5.6) {
         a.cap(1); a.pkt('main', 'worker', seg(t, 2.8, 3.8), null, 1.5); a.node('light', { alpha: 0.4 }); a.node('ver', { alpha: 0.4 })
-        if (t > 3.8) { a.node('worker', { tone: 'hot' }); const p = a.pos('worker'); a.dot(p[0] - 0.45 + ((t * 2.2) % 1) * 0.9, p[1] - 0.25, 'hot', 0.8) }
+        if (t > 3.8) { a.node('worker', { tone: 'hot' }); waiting(a, 'worker', seg(t, 3.8, 5.6), 3, 'hot', 1) }
       } else {
         a.cap(2); a.node('light', { alpha: 0.4 }); a.node('worker', { alpha: t < 6.7 ? 1 : 0.5 })
         a.pkt('worker', 'ver', seg(t, 5.7, 6.7), 'hot', 1.6)

@@ -399,7 +399,7 @@ export function createField(canvas, opts) {
     if (a && (a.key !== cur.key || a.slot !== slotNow)) {
       if (a.key !== cur.key) switchTo(a); else slotNow = a.slot
     }
-    if (!opts.reduced) { time += dt; sceneTime += dt; m = Math.min(1, m + dt / (cur.wordShapes ? 0.8 : 1.0)) }
+    if (!opts.reduced) { time += dt; m = Math.min(1, m + dt / (cur.wordShapes ? 0.8 : 1.0)); if (cur.wordShapes || m > 0.86) sceneTime += dt } // a story starts once its diagram has formed, when packets become visible
     const def = cur.def
     if (cur.wordShapes && !opts.reduced) { // hero: spell the next word
       const w = Math.floor(sceneTime / def.every) % cur.wordShapes.length
@@ -503,7 +503,7 @@ export function createField(canvas, opts) {
   if (opts.reduced) renderStill(); else start()
 
   return {
-    stats: () => ({ fps: Math.round(fps), pixelRatio: pr, particles: COUNT, scene: cur.key, packets: pn, word: cur.word }),
+    stats: () => ({ fps: Math.round(fps), pixelRatio: pr, particles: COUNT, scene: cur.key, packets: pn, word: cur.word, t: sceneTime }),
     dispose() {
       stop(); cancelAnimationFrame(still); ro.disconnect()
       window.removeEventListener('resize', resize)
