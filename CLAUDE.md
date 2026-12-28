@@ -39,7 +39,7 @@ npm run test:scenes # 檢查每個場景的封包都走完全程（改 src/gl/sc
 
 GitHub Pages 從 `master` branch 的 `/docs` 資料夾提供服務。Production base path: `/resume/`
 `public/portfolio/` 會原樣複製到 `docs/portfolio/`，路徑不可變動。
-`public/google812824f80a8126a3.html`（使用中的帳戶）與 `public/google0dbb6642faacdb3a.html`（舊帳戶）是 Google Search Console 的擁有權驗證檔，NEVER 移除使用中的那一個。
+`public/google812824f80a8126a3.html` 是 Google Search Console 的擁有權驗證檔，NEVER 移除。
 
 ## 目錄結構
 ```
